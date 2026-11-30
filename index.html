@@ -2243,6 +2243,7 @@ ${texto.slice(0,24000)}`;
             <td>${escapeHtml(a.status)}</td>
             <td style="white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="editarAE(${a.id})">✏️ Editar</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="excluirAE(${a.id})">🗑️ Excluir</button>
                 ${a.pdf_storage_path ? '<button type="button" class="btn btn-outline btn-sm" onclick="abrirPdfAE(' + a.id + ')">📎 PDF</button>' : ''}
             </td>
         </tr>`).join('');
@@ -2261,6 +2262,32 @@ ${texto.slice(0,24000)}`;
         document.getElementById('aePdfNome').textContent = ae.pdf_nome ? 'PDF atual: ' + ae.pdf_nome + ' (selecione outro apenas para substituir)' : 'Nenhum PDF anexado';
         document.getElementById('btnSalvarAE').textContent = '💾 Salvar alterações';
         document.getElementById('formAE').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    async function excluirAE(id) {
+        const ae = aeList.find(a => Number(a.id) === Number(id));
+        if (!ae) { alert('Não foi possível localizar esta AE.'); return; }
+        const confirmar = confirm('Tem certeza que deseja excluir a AE ' + ae.numero_ae + ' — ' + ae.fornecedor + '?\n\nOs produtos cadastrados nesta AE também serão excluídos. Esta ação não poderá ser desfeita.');
+        if (!confirmar) return;
+        try {
+            // Impede excluir uma AE que já esteja vinculada a uma AF, preservando o histórico de compras.
+            const { data: afVinculada, error: erroConsultaAF } = await _supabase
+                .from('afs').select('id').eq('ae_id', id).limit(1);
+            if (erroConsultaAF) throw erroConsultaAF;
+            if (afVinculada && afVinculada.length) {
+                alert('Esta AE não pode ser excluída porque já possui uma AF vinculada. Para preservar o histórico e os vínculos, remova ou regularize a AF antes.');
+                return;
+            }
+            const { error: erroItens } = await _supabase.from('ae_itens').delete().eq('ae_id', id);
+            if (erroItens) throw erroItens;
+            const { error: erroAE } = await _supabase.from('ae_solicitacoes').delete().eq('id', id);
+            if (erroAE) throw erroAE;
+            alert('AE excluída com sucesso!');
+            if (document.getElementById('aeEditId').value === String(id)) limparFormAE();
+            await carregarAEs();
+        } catch (err) {
+            console.error('Erro ao excluir AE:', err);
+            alert('Não foi possível excluir a AE: ' + (err.message || err));
+        }
     }
     async function registrarEmpenhoAE(id) {
         const ae = aeList.find(a => Number(a.id) === Number(id));
