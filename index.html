@@ -729,7 +729,19 @@ th, td { border-bottom-color: #e8edf3; }
 
 /* Compras: cadastro único pela AE; formulário legado preservado apenas no código para histórico. */
 .card:has(#formCompra){display:none!important}
-</style>
+
+        /* Padronização institucional */
+        .nav-icon { font-size: 1rem; color: #a9bfd4; }
+        .dash-shortcut > span { display:inline-flex; width:34px; height:34px; align-items:center; justify-content:center; border-radius:10px; background:#edf3f9; color:var(--primary); font-size:0; }
+        .dash-shortcut > span::before { content:""; width:9px; height:9px; border:2px solid currentColor; border-radius:3px; }
+        .btn, .nav-btn, .dash-shortcut { letter-spacing:0; }
+        .btn { min-height:36px; box-shadow:none; }
+        .btn:focus-visible, .nav-btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid rgba(23,105,170,.18); outline-offset:2px; }
+        .card, .dash-panel, .kpi-card { box-shadow:0 4px 16px rgba(20,36,58,.045); }
+        .card h3, .dash-panel h3 { letter-spacing:-.2px; }
+        .table-wrap { border-color:var(--border); }
+        th { letter-spacing:.035em; }
+    </style>
 </head>
 <body>
 
@@ -781,17 +793,17 @@ th, td { border-bottom-color: #e8edf3; }
         <!-- GRUPO 1: EXECUÇÃO & CONTROLE -->
         <div class="tree-group">
             <button type="button" class="tree-header hide-collapsed" onclick="toggleTree('tree-execucao')">
-                <span>📁 Execução & Controle</span>
+                <span> Execução & Controle</span>
                 <span>▾</span>
             </button>
             <div id="tree-execucao" class="tree-items">
                 <button type="button" id="btn-mod-dashboard" class="nav-btn active" onclick="abrirModulo('dashboard')"><span class="nav-icon">▦</span><span class="hide-collapsed">Visão Geral</span></button>
                 <button type="button" id="btn-mod-compras" class="nav-btn" onclick="abrirModulo('compras')">
-                    <span class="nav-icon">🛒</span>
+                    <span class="nav-icon"></span>
                     <span class="hide-collapsed">Compras & Pedidos</span>
                 </button>
                 <button type="button" id="btn-mod-afs" class="nav-btn" onclick="abrirModulo('afs')">
-                    <span class="nav-icon">📦</span>
+                    <span class="nav-icon"></span>
                     <span class="hide-collapsed">Controle de AFs</span>
                 </button>
             </div>
@@ -800,20 +812,20 @@ th, td { border-bottom-color: #e8edf3; }
         <!-- GRUPO 2: EXPANSÃO FUTURA -->
         <div class="tree-group">
             <button type="button" class="tree-header hide-collapsed" onclick="toggleTree('tree-futuro')">
-                <span>📁 Setor & Relatórios</span>
+                <span> Setor & Relatórios</span>
                 <span>▾</span>
             </button>
             <div id="tree-futuro" class="tree-items">
                 <button type="button" id="btn-mod-historico" class="nav-btn" onclick="abrirModulo('historico')">
-                    <span class="nav-icon">🕘</span>
+                    <span class="nav-icon"></span>
                     <span class="hide-collapsed">Histórico de Movimentações</span>
                 </button>
                 <button type="button" id="btn-mod-relatorios" class="nav-btn" onclick="abrirModulo('relatorios')">
-                    <span class="nav-icon">📊</span>
+                    <span class="nav-icon"></span>
                     <span class="hide-collapsed">Relatórios Gerenciais</span>
                 </button>
                 <button type="button" id="btn-mod-personalizacao" class="nav-btn" onclick="abrirModulo('personalizacao')">
-                    <span class="nav-icon">🎨</span>
+                    <span class="nav-icon"></span>
                     <span class="hide-collapsed">Minha personalização</span>
                 </button>
             </div>
@@ -835,7 +847,7 @@ th, td { border-bottom-color: #e8edf3; }
             </div>
             <div class="topbar-actions">
                 <span class="pill-status"><span class="dot-online"></span> <span id="topUserBadge">Online</span></span>
-                <button type="button" class="btn btn-outline btn-sm" onclick="abrirModulo('afs')">📦 Ir para AFs</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="abrirModulo('afs')"> Ir para AFs</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="sairPortal()">Sair</button>
             </div>
         </header>
@@ -855,10 +867,10 @@ th, td { border-bottom-color: #e8edf3; }
  <div class="dash-grid"><div class="dash-panel"><h3>Pontos de atenção</h3><p class="panel-sub">AEs ainda sem AF vinculada.</p><div id="dashboardAtencao" class="dash-attention"><div class="dash-empty">Carregando...</div></div></div>
  <div class="dash-panel"><h3>AEs recentes</h3><p class="panel-sub">Últimas autorizações cadastradas.</p><div id="dashboardRecentes" class="dash-attention"><div class="dash-empty">Carregando...</div></div></div></div>
  <div class="dash-panel"><h3>Acesso rápido</h3><p class="panel-sub">Acesse diretamente as principais áreas do SIA-Saúde.</p><div class="dash-shortcuts">
-  <button class="dash-shortcut" onclick="abrirModulo('compras')"><span>🛒</span><b>Compras & Pedidos</b><small>Solicitações e entregas</small></button>
-  <button class="dash-shortcut" onclick="abrirModulo('afs')"><span>📦</span><b>Controle de AFs</b><small>Autorizações de fornecimento</small></button>
-  <button class="dash-shortcut" onclick="abrirModulo('historico')"><span>🕘</span><b>Histórico</b><small>Rastreabilidade</small></button>
-  <button class="dash-shortcut" onclick="abrirModulo('relatorios')"><span>📊</span><b>Relatórios</b><small>Indicadores gerenciais</small></button>
+  <button class="dash-shortcut" onclick="abrirModulo('compras')"><span></span><b>Compras & Pedidos</b><small>Solicitações e entregas</small></button>
+  <button class="dash-shortcut" onclick="abrirModulo('afs')"><span></span><b>Controle de AFs</b><small>Autorizações de fornecimento</small></button>
+  <button class="dash-shortcut" onclick="abrirModulo('historico')"><span></span><b>Histórico</b><small>Rastreabilidade</small></button>
+  <button class="dash-shortcut" onclick="abrirModulo('relatorios')"><span></span><b>Relatórios</b><small>Indicadores gerenciais</small></button>
  </div></div>
 </section>
 
@@ -880,7 +892,7 @@ th, td { border-bottom-color: #e8edf3; }
                     <div><h3 style="color:var(--text-main);font-size:1.08rem;">Nova solicitação de compra / AE</h3><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Informe os dados básicos da AE e cadastre seus itens, quantidades e valores unitários. A data de entrega e as datas relacionadas à AF serão controladas no módulo de AFs.</p></div>
                     <div>
                         <input type="file" id="inputPdfAE" accept="application/pdf" style="display:none" onchange="lerPdfAE(event)">
-                        <button type="button" id="btnPdfAE" class="btn btn-outline" onclick="document.getElementById('inputPdfAE').click()">📄 Importar PDF da AE</button>
+                        <button type="button" id="btnPdfAE" class="btn btn-outline" onclick="document.getElementById('inputPdfAE').click()"> Importar PDF da AE</button>
                     </div>
                 </div>
                 <form id="formAE" onsubmit="salvarAE(event)">
@@ -901,7 +913,7 @@ th, td { border-bottom-color: #e8edf3; }
                     </div>
                     <div style="display:flex;justify-content:flex-end;margin-top:12px;font-weight:800;color:var(--text-main);">Valor total da AE: <span id="aeValorTotalPreview" style="margin-left:8px;">R$ 0,00</span></div>
                     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
-                        <button type="submit" id="btnSalvarAE" class="btn btn-primary">💾 Salvar AE</button>
+                        <button type="submit" id="btnSalvarAE" class="btn btn-primary"> Salvar AE</button>
                         <button type="button" class="btn btn-outline" onclick="limparFormAE()">Limpar formulário</button>
                         <span id="aePdfNome" style="align-self:center;color:var(--muted);font-size:.78rem;"></span>
                     </div>
@@ -931,7 +943,7 @@ th, td { border-bottom-color: #e8edf3; }
         <section id="view-personalizacao" class="module-view">
             <div class="card">
                 <div style="margin-bottom:18px;">
-                    <h3 style="font-size:1.08rem;color:var(--text-main);">🎨 Minha personalização</h3>
+                    <h3 style="font-size:1.08rem;color:var(--text-main);"> Minha personalização</h3>
                     <p style="font-size:.84rem;color:var(--muted);margin-top:5px;">Altere as cores do SIA-Saúde. Estas preferências ficam salvas somente na sua conta e não afetam os demais funcionários.</p>
                 </div>
                 <div class="form-grid">
@@ -951,7 +963,7 @@ th, td { border-bottom-color: #e8edf3; }
                     </div>
                 </div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-                    <button type="button" class="btn btn-primary" id="btnSalvarTema" onclick="salvarPreferenciasUsuario()">💾 Salvar na minha conta</button>
+                    <button type="button" class="btn btn-primary" id="btnSalvarTema" onclick="salvarPreferenciasUsuario()"> Salvar na minha conta</button>
                     <button type="button" class="btn btn-outline" onclick="restaurarTemaPadrao()">Restaurar padrão</button>
                 </div>
                 <p id="temaStatus" style="font-size:.78rem;color:var(--muted);margin-top:12px;">As alterações só serão aplicadas definitivamente após salvar.</p>
@@ -963,7 +975,7 @@ th, td { border-bottom-color: #e8edf3; }
             <div class="card">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
                     <div>
-                        <h3 style="font-size:1.08rem; color:var(--text-main);">🕘 Histórico de Movimentações</h3>
+                        <h3 style="font-size:1.08rem; color:var(--text-main);"> Histórico de Movimentações</h3>
                         <p style="font-size:.84rem; color:var(--muted); margin-top:4px;">Registro automático de inclusões, alterações e exclusões dos pedidos de compra.</p>
                     </div>
                     <button type="button" class="btn btn-outline btn-sm" onclick="carregarHistoricoCompras()">↻ Atualizar histórico</button>
@@ -989,7 +1001,7 @@ th, td { border-bottom-color: #e8edf3; }
         <section id="view-relatorios" class="module-view">
             <div class="card">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
-                    <div><h3 style="font-size:1.08rem;color:var(--text-main);">📊 Relatório Gerencial Consolidado</h3><p style="font-size:.84rem;color:var(--muted);margin-top:4px;">Selecione os filtros e clique em “Gerar relatório” para visualizar Compras, AEs e AFs.</p></div>
+                    <div><h3 style="font-size:1.08rem;color:var(--text-main);"> Relatório Gerencial Consolidado</h3><p style="font-size:.84rem;color:var(--muted);margin-top:4px;">Selecione os filtros e clique em “Gerar relatório” para visualizar Compras, AEs e AFs.</p></div>
                 </div>
                 <div class="form-grid">
                     <div><label>Data inicial</label><input id="relatorioDataDe" type="date" ></div>
@@ -998,14 +1010,14 @@ th, td { border-bottom-color: #e8edf3; }
                     <div><label>Status dos pedidos de compra</label><select id="relatorioStatus"><option value="TODOS">Todos os status</option><option value="Aguardando AF">Aguardando AF</option><option value="Em Cotação">Em Cotação</option><option value="AF Emitida">AF Emitida</option><option value="Entrega Parcial">Entrega Parcial</option><option value="Concluído">Concluído</option><option value="Cancelado">Cancelado</option></select></div>
                 </div>
                 <div style="display:flex;justify-content:flex-end;margin-top:14px;">
-                    <button type="button" class="btn btn-primary" id="btnGerarRelatorio" onclick="gerarRelatorioGerencial()">📊 Gerar relatório</button>
+                    <button type="button" class="btn btn-primary" id="btnGerarRelatorio" onclick="gerarRelatorioGerencial()"> Gerar relatório</button>
                 </div>
                 <div id="relatorioOrientacao" style="margin-top:16px;padding:18px;border:1px dashed var(--border);border-radius:10px;text-align:center;color:var(--muted);">
                     <strong>Relatório ainda não gerado</strong><br>Defina os filtros acima e clique no botão para carregar os indicadores e as tabelas.
                 </div>
                 <div id="relatorioResultados" style="display:none;">
                 <div style="display:flex;justify-content:flex-end;margin:14px 0;">
-                    <button type="button" class="btn btn-success btn-sm" onclick="exportarRelatorioCompras()">⬇ Exportar todas as informações (Excel)</button>
+                    <button type="button" class="btn btn-success btn-sm" onclick="exportarRelatorioCompras()"> Exportar todas as informações (Excel)</button>
                 </div>
                 <div class="kpi-grid">
                     <div class="kpi-card blue"><div class="kpi-label">Pedidos de compra</div><div class="kpi-val" id="relKpiTotal">0</div><div class="kpi-sub">Solicitações cadastradas</div></div>
@@ -1015,7 +1027,7 @@ th, td { border-bottom-color: #e8edf3; }
                     <div class="kpi-card red"><div class="kpi-label">Saldo financeiro AFs</div><div class="kpi-val" id="relKpiSaldoFinanceiro">R$ 0,00</div><div class="kpi-sub">Após parciais e cancelamentos</div></div>
                 </div>
                 <p id="relatorioStatusCarga" style="font-size:.8rem;color:var(--muted);margin:0 0 14px;">Atualizando informações...</p>
-                <h3 style="font-size:1rem;margin:18px 0 10px;">🛒 Pedidos de compra</h3>
+                <h3 style="font-size:1rem;margin:18px 0 10px;"> Pedidos de compra</h3>
                 <div class="kpi-grid" style="margin-bottom:12px;">
                     <div class="kpi-card amber"><div class="kpi-label">Em andamento</div><div class="kpi-val" id="relKpiAtivos">0</div></div>
                     <div class="kpi-card green"><div class="kpi-label">Concluídos</div><div class="kpi-val" id="relKpiConcluidos">0</div></div>
@@ -1023,9 +1035,9 @@ th, td { border-bottom-color: #e8edf3; }
                     <div class="kpi-card red"><div class="kpi-label">Saldo de quantidade</div><div class="kpi-val" id="relKpiSaldo">0</div></div>
                 </div>
                 <div class="table-wrap"><table><thead><tr><th>Pedido / Data</th><th>Setor</th><th>Solicitante</th><th>Descrição</th><th>Qtd. pedida</th><th>Entregue</th><th>Saldo</th><th>AF vinculada</th><th>Status</th></tr></thead><tbody id="tabelaRelatorioComprasBody"><tr><td colspan="9" style="text-align:center;padding:22px;">Aguardando dados...</td></tr></tbody></table></div>
-                <h3 style="font-size:1rem;margin:24px 0 10px;">📄 Autorizações de Empenho (AEs)</h3>
+                <h3 style="font-size:1rem;margin:24px 0 10px;"> Autorizações de Empenho (AEs)</h3>
                 <div class="table-wrap"><table><thead><tr><th>Nº AE</th><th>Data de emissão</th><th>Fornecedor</th><th>Nº empenho</th><th>Itens</th><th>Valor total</th><th>Status</th><th>Vigência</th></tr></thead><tbody id="tabelaRelatorioAEsBody"><tr><td colspan="8" style="text-align:center;padding:22px;">Aguardando dados...</td></tr></tbody></table></div>
-                <h3 style="font-size:1rem;margin:24px 0 10px;">📦 Autorizações de Fornecimento (AFs)</h3>
+                <h3 style="font-size:1rem;margin:24px 0 10px;"> Autorizações de Fornecimento (AFs)</h3>
                 <div class="table-wrap"><table><thead><tr><th>Nº AF</th><th>Empenho</th><th>AE vinculada</th><th>Setor</th><th>Fornecedor</th><th>Produtos</th><th>Valor total</th><th>Entregas parciais</th><th>Saldo</th><th>Status</th><th>Prazo</th></tr></thead><tbody id="tabelaRelatorioAFsBody"><tr><td colspan="11" style="text-align:center;padding:22px;">Aguardando dados...</td></tr></table></div>
                 </div>
             </div>
@@ -1037,7 +1049,7 @@ th, td { border-bottom-color: #e8edf3; }
 <div id="modalEntregaCompra" class="modal">
     <div class="modal-box">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-            <h3 style="color: var(--success);">📦 Registrar Recebimento / Entrega</h3>
+            <h3 style="color: var(--success);"> Registrar Recebimento / Entrega</h3>
             <button type="button" class="btn btn-outline btn-sm" onclick="fecharModalEntrega()">✕</button>
         </div>
         <p id="modalEntregaResumo" style="font-size: 0.85rem; color: var(--muted); margin-bottom: 14px;"></p>
@@ -1063,7 +1075,7 @@ th, td { border-bottom-color: #e8edf3; }
 
             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
                 <button type="button" class="btn btn-outline" onclick="fecharModalEntrega()">Cancelar</button>
-                <button type="submit" class="btn btn-success">✅ Confirmar Recebimento</button>
+                <button type="submit" class="btn btn-success"> Confirmar Recebimento</button>
             </div>
         </form>
     </div>
@@ -1284,7 +1296,7 @@ th, td { border-bottom-color: #e8edf3; }
         } catch (error) {
             alert('Não foi possível salvar sua personalização: ' + error.message);
         } finally {
-            if (btn) { btn.disabled = false; btn.textContent = '💾 Salvar na minha conta'; }
+            if (btn) { btn.disabled = false; btn.textContent = ' Salvar na minha conta'; }
         }
     }
 
@@ -1645,11 +1657,11 @@ function abrirModulo(modulo) {
                 <tr class="${rowClass}">
                     <td>
                         <strong>${escapeHtml(c.num_pedido)}</strong><br>
-                        <small style="color: var(--muted);">📅 ${dataFmt}</small>
+                        <small style="color: var(--muted);"> ${dataFmt}</small>
                     </td>
                     <td>
                         <b>${escapeHtml(c.setor)}</b>
-                        ${c.solicitante ? `<br><small style="color: var(--muted);">👤 ${escapeHtml(c.solicitante)}</small>` : ''}
+                        ${c.solicitante ? `<br><small style="color: var(--muted);"> ${escapeHtml(c.solicitante)}</small>` : ''}
                     </td>
                     <td style="max-width: 300px;">
                         <div style="font-weight: 600; color: var(--text-main);">${escapeHtml(c.item_descricao)}</div>
@@ -1664,7 +1676,7 @@ function abrirModulo(modulo) {
                             <div class="progress-fill" style="width: ${pct}%;"></div>
                         </div>
                         <div style="font-size: 0.75rem; margin-top: 4px; color: ${saldo > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: 700;">
-                            ${saldo > 0 ? `Falta entregar: ${saldo} ${escapeHtml(c.unidade || 'UN')}` : '✅ Entrega total concluída'}
+                            ${saldo > 0 ? `Falta entregar: ${saldo} ${escapeHtml(c.unidade || 'UN')}` : ' Entrega total concluída'}
                         </div>
                     </td>
                     <td>
@@ -1674,9 +1686,9 @@ function abrirModulo(modulo) {
                     </td>
                     <td>${badgeStatusHtml(c.status)}</td>
                     <td style="text-align: right; white-space: nowrap;">
-                        <button type="button" class="btn btn-success btn-sm" onclick="abrirModalEntrega(${c.id})" title="Registrar recebimento">📦 Receber</button>
-                        <button type="button" class="btn btn-warning btn-sm" onclick="editarCompra(${c.id})" title="Editar pedido">✏️</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="excluirCompra(${c.id})" title="Excluir">🗑️</button>
+                        <button type="button" class="btn btn-success btn-sm" onclick="abrirModalEntrega(${c.id})" title="Registrar recebimento"> Receber</button>
+                        <button type="button" class="btn btn-warning btn-sm" onclick="editarCompra(${c.id})" title="Editar pedido"></button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="excluirCompra(${c.id})" title="Excluir"></button>
                     </td>
                 </tr>
             `;
@@ -1717,10 +1729,10 @@ function abrirModulo(modulo) {
         }
 
         btn.disabled = false;
-        btn.innerText = '💾 Salvar Pedido de Compra';
+        btn.innerText = ' Salvar Pedido de Compra';
 
         if (res.error) {
-            alert('❌ Erro ao salvar pedido: ' + res.error.message);
+            alert(' Erro ao salvar pedido: ' + res.error.message);
         } else {
             limparFormCompra();
             await carregarCompras();
@@ -1743,7 +1755,7 @@ function abrirModulo(modulo) {
         document.getElementById('compItemDescricao').value = c.item_descricao || '';
         document.getElementById('compObservacoes').value = c.observacoes || '';
 
-        document.getElementById('formCompraTitulo').innerText = '✏️ Editar Solicitação de Compra';
+        document.getElementById('formCompraTitulo').innerText = ' Editar Solicitação de Compra';
         document.getElementById('btnSalvarCompra').innerText = 'Atualizar Pedido';
         document.getElementById('btnCancelarEdicaoCompra').style.display = 'inline-flex';
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1754,8 +1766,8 @@ function abrirModulo(modulo) {
         document.getElementById('editCompraId').value = '';
         document.getElementById('compDataPedido').value = new Date().toISOString().split('T')[0];
         document.getElementById('compUnidade').value = 'UN';
-        document.getElementById('formCompraTitulo').innerText = '➕ Registrar Nova Solicitação de Compra';
-        document.getElementById('btnSalvarCompra').innerText = '💾 Salvar Pedido de Compra';
+        document.getElementById('formCompraTitulo').innerText = ' Registrar Nova Solicitação de Compra';
+        document.getElementById('btnSalvarCompra').innerText = ' Salvar Pedido de Compra';
         document.getElementById('btnCancelarEdicaoCompra').style.display = 'none';
     }
 
@@ -1831,7 +1843,7 @@ function abrirModulo(modulo) {
             .eq('id', id);
 
         if (error) {
-            alert('❌ Erro ao registrar entrega: ' + error.message);
+            alert(' Erro ao registrar entrega: ' + error.message);
         } else {
             fecharModalEntrega();
             await carregarCompras();
@@ -1939,7 +1951,7 @@ function abrirModulo(modulo) {
             console.error('Erro ao gerar relatório:', e);
             if (orientacao) { orientacao.style.display = 'block'; orientacao.textContent = 'Não foi possível gerar o relatório. Tente novamente.'; }
         } finally {
-            if (btn) { btn.disabled = false; btn.textContent = '📊 Gerar relatório'; }
+            if (btn) { btn.disabled = false; btn.textContent = ' Gerar relatório'; }
         }
     }
     function renderizarRelatorioCompras(){
@@ -2022,9 +2034,9 @@ function abrirModulo(modulo) {
         document.getElementById('inputPdfAE').value = '';
         aePdfArquivo = null;
         const btnSalvar = document.getElementById('btnSalvarAE');
-        if (btnSalvar) btnSalvar.textContent = '💾 Salvar AE';
+        if (btnSalvar) btnSalvar.textContent = ' Salvar AE';
         const btnPdf = document.getElementById('btnPdfAE');
-        if (btnPdf) btnPdf.textContent = '📄 Importar PDF da AE';
+        if (btnPdf) btnPdf.textContent = ' Importar PDF da AE';
         atualizarTotalAE();
     }
     async function lerPdfAE(event) {
@@ -2073,7 +2085,7 @@ ${texto.slice(0,24000)}`;
             document.getElementById('aePdfNome').textContent = 'PDF selecionado: ' + file.name + ' — preencha os dados manualmente.';
             alert('Não foi possível extrair os dados automaticamente: ' + err.message + '\\nVocê ainda pode preencher o formulário manualmente e anexar o PDF.');
         } finally {
-            btn.disabled = false; btn.textContent = '📄 Importar PDF da AE';
+            btn.disabled = false; btn.textContent = ' Importar PDF da AE';
         }
     }
     async function salvarAE(event) {
@@ -2146,7 +2158,7 @@ ${texto.slice(0,24000)}`;
             console.error('Erro ao salvar AE:', err);
             alert('Não foi possível salvar a AE: ' + (err.message || err));
         } finally {
-            btn.disabled = false; btn.textContent = '💾 Salvar AE';
+            btn.disabled = false; btn.textContent = ' Salvar AE';
         }
     }
     async function carregarFornecedoresAE() {
@@ -2214,9 +2226,9 @@ ${texto.slice(0,24000)}`;
             <td style="white-space:nowrap">${moedaAE(a.valor_total)}</td>
             <td>${escapeHtml(a.status)}</td>
             <td style="white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="editarAE(${a.id})">✏️ Editar</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="excluirAE(${a.id})">🗑️ Excluir</button>
-                ${a.pdf_storage_path ? '<button type="button" class="btn btn-outline btn-sm" onclick="abrirPdfAE(' + a.id + ')">📎 PDF</button>' : ''}
+                <button type="button" class="btn btn-outline btn-sm" onclick="editarAE(${a.id})"> Editar</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="excluirAE(${a.id})"> Excluir</button>
+                ${a.pdf_storage_path ? '<button type="button" class="btn btn-outline btn-sm" onclick="abrirPdfAE(' + a.id + ')"> PDF</button>' : ''}
             </td>
         </tr>`).join('');
     }
@@ -2232,7 +2244,7 @@ ${texto.slice(0,24000)}`;
         (ae.itens || []).forEach(item => adicionarItemAE(item));
         if (!(ae.itens || []).length) adicionarItemAE();
         document.getElementById('aePdfNome').textContent = ae.pdf_nome ? 'PDF atual: ' + ae.pdf_nome + ' (selecione outro apenas para substituir)' : 'Nenhum PDF anexado';
-        document.getElementById('btnSalvarAE').textContent = '💾 Salvar alterações';
+        document.getElementById('btnSalvarAE').textContent = ' Salvar alterações';
         document.getElementById('formAE').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     async function excluirAE(id) {
@@ -2313,7 +2325,7 @@ ${texto.slice(0,24000)}`;
         const btn = document.getElementById('btnPdfCompra');
         const txtOriginal = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '⏳ Lendo PDF...';
+        btn.innerHTML = ' Lendo PDF...';
 
         try {
             const arrayBuffer = await file.arrayBuffer();
@@ -2365,9 +2377,9 @@ ${texto.substring(0, 12000)}`;
                 if (opt) sel.value = opt.value;
             }
 
-            alert('✅ Dados do pedido extraídos com sucesso! Confira e clique em Salvar.');
+            alert(' Dados do pedido extraídos com sucesso! Confira e clique em Salvar.');
         } catch (err) {
-            alert('❌ Erro ao ler PDF: ' + err.message);
+            alert(' Erro ao ler PDF: ' + err.message);
         } finally {
             btn.disabled = false;
             btn.innerHTML = txtOriginal;
