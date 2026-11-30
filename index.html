@@ -1193,7 +1193,8 @@ th, td { border-bottom-color: #e8edf3; }
         document.getElementById('sideUserName').innerText = user.nome || 'Usuário';
         document.getElementById('sideUserCargo').innerText = user.cargo || 'Almoxarifado Saúde';
         document.getElementById('topUserBadge').innerText = user.nome || 'Online';
-        document.getElementById('compDataPedido').value = new Date().toISOString().split('T')[0];
+        const campoDataPedido = document.getElementById('compDataPedido');
+        if (campoDataPedido) campoDataPedido.value = new Date().toISOString().split('T')[0];
         inicializarDadosPortal();
     }
 
