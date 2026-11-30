@@ -1023,14 +1023,23 @@ th, td { border-bottom-color: #e8edf3; }
         <section id="view-relatorios" class="module-view">
             <div class="card">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
-                    <div><h3 style="font-size:1.08rem;color:var(--text-main);">📊 Relatório Gerencial Consolidado</h3><p style="font-size:.84rem;color:var(--muted);margin-top:4px;">Visão integrada de Compras, Autorizações de Empenho (AE) e Autorizações de Fornecimento (AF).</p></div>
-                    <button type="button" class="btn btn-success btn-sm" onclick="exportarRelatorioCompras()">⬇ Exportar todas as informações (Excel)</button>
+                    <div><h3 style="font-size:1.08rem;color:var(--text-main);">📊 Relatório Gerencial Consolidado</h3><p style="font-size:.84rem;color:var(--muted);margin-top:4px;">Selecione os filtros e clique em “Gerar relatório” para visualizar Compras, AEs e AFs.</p></div>
                 </div>
                 <div class="form-grid">
-                    <div><label>Data inicial</label><input id="relatorioDataDe" type="date" onchange="renderizarRelatorioCompras()"></div>
+                    <div><label>Data inicial</label><input id="relatorioDataDe" type="date" ></div>
                     <div><label>Data final</label><input id="relatorioDataAte" type="date" onchange="renderizarRelatorioCompras()"></div>
                     <div><label>Setor (Compras e AFs)</label><select id="relatorioSetor" onchange="renderizarRelatorioCompras()"><option value="TODOS">Todos os setores</option></select></div>
                     <div><label>Status dos pedidos de compra</label><select id="relatorioStatus" onchange="renderizarRelatorioCompras()"><option value="TODOS">Todos os status</option><option value="Aguardando AF">Aguardando AF</option><option value="Em Cotação">Em Cotação</option><option value="AF Emitida">AF Emitida</option><option value="Entrega Parcial">Entrega Parcial</option><option value="Concluído">Concluído</option><option value="Cancelado">Cancelado</option></select></div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+                    <button type="button" class="btn btn-primary" id="btnGerarRelatorio" onclick="gerarRelatorioGerencial()">📊 Gerar relatório</button>
+                </div>
+                <div id="relatorioOrientacao" style="margin-top:16px;padding:18px;border:1px dashed var(--border);border-radius:10px;text-align:center;color:var(--muted);">
+                    <strong>Relatório ainda não gerado</strong><br>Defina os filtros acima e clique no botão para carregar os indicadores e as tabelas.
+                </div>
+                <div id="relatorioResultados" style="display:none;">
+                <div style="display:flex;justify-content:flex-end;margin:14px 0;">
+                    <button type="button" class="btn btn-success btn-sm" onclick="exportarRelatorioCompras()">⬇ Exportar todas as informações (Excel)</button>
                 </div>
                 <div class="kpi-grid">
                     <div class="kpi-card blue"><div class="kpi-label">Pedidos de compra</div><div class="kpi-val" id="relKpiTotal">0</div><div class="kpi-sub">Solicitações cadastradas</div></div>
@@ -1051,7 +1060,8 @@ th, td { border-bottom-color: #e8edf3; }
                 <h3 style="font-size:1rem;margin:24px 0 10px;">📄 Autorizações de Empenho (AEs)</h3>
                 <div class="table-wrap"><table><thead><tr><th>Nº AE</th><th>Data de emissão</th><th>Fornecedor</th><th>Nº empenho</th><th>Itens</th><th>Valor total</th><th>Status</th><th>Vigência</th></tr></thead><tbody id="tabelaRelatorioAEsBody"><tr><td colspan="8" style="text-align:center;padding:22px;">Aguardando dados...</td></tr></tbody></table></div>
                 <h3 style="font-size:1rem;margin:24px 0 10px;">📦 Autorizações de Fornecimento (AFs)</h3>
-                <div class="table-wrap"><table><thead><tr><th>Nº AF</th><th>Empenho</th><th>AE vinculada</th><th>Setor</th><th>Fornecedor</th><th>Produtos</th><th>Valor total</th><th>Entregas parciais</th><th>Saldo</th><th>Status</th><th>Prazo</th></tr></thead><tbody id="tabelaRelatorioAFsBody"><tr><td colspan="11" style="text-align:center;padding:22px;">Aguardando dados...</td></tr></tbody></table></div>
+                <div class="table-wrap"><table><thead><tr><th>Nº AF</th><th>Empenho</th><th>AE vinculada</th><th>Setor</th><th>Fornecedor</th><th>Produtos</th><th>Valor total</th><th>Entregas parciais</th><th>Saldo</th><th>Status</th><th>Prazo</th></tr></thead><tbody id="tabelaRelatorioAFsBody"><tr><td colspan="11" style="text-align:center;padding:22px;">Aguardando dados...</td></tr></table></div>
+                </div>
             </div>
         </section>
     </main>
@@ -1406,12 +1416,12 @@ function abrirModulo(modulo) {
     if (modulo === 'integracao') renderizarCruzamento();
     if (modulo === 'historico') carregarHistoricoCompras();
     if (modulo === 'relatorios') {
-        const statusRelatorio = document.getElementById('relatorioStatusCarga');
-        if (statusRelatorio) statusRelatorio.textContent = 'Atualizando Compras, AEs e AFs diretamente do banco de dados...';
-        Promise.allSettled([carregarCompras(), carregarAEs(), carregarAfsDashboard()]).then(() => {
-            popularFiltroRelatorioSetores();
-            renderizarRelatorioCompras();
-        });
+        relatorioGerado = false;
+        const resultados = document.getElementById('relatorioResultados');
+        const orientacao = document.getElementById('relatorioOrientacao');
+        if (resultados) resultados.style.display = 'none';
+        if (orientacao) orientacao.style.display = 'block';
+        popularFiltroRelatorioSetores();
     }
 }
 
@@ -1976,6 +1986,29 @@ function abrirModulo(modulo) {
     }
     function formatarDataRelatorio(v){if(!v)return '—';const m=String(v).slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'/'+m[2]+'/'+m[1]:String(v);}
     function moedaRelatorio(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+    let relatorioGerado = false;
+    async function gerarRelatorioGerencial(){
+        const btn = document.getElementById('btnGerarRelatorio');
+        const status = document.getElementById('relatorioStatusCarga');
+        const orientacao = document.getElementById('relatorioOrientacao');
+        const resultados = document.getElementById('relatorioResultados');
+        if (btn) { btn.disabled = true; btn.textContent = 'Carregando...'; }
+        if (orientacao) { orientacao.style.display = 'block'; orientacao.textContent = 'Consultando Compras, AEs e AFs...'; }
+        try {
+            const retornos = await Promise.allSettled([carregarCompras(), carregarAEs(), carregarAfsDashboard()]);
+            popularFiltroRelatorioSetores();
+            if (resultados) resultados.style.display = 'block';
+            if (orientacao) orientacao.style.display = 'none';
+            relatorioGerado = true;
+            renderizarRelatorioCompras();
+            if (status && retornos.some(x => x.status === 'rejected')) status.textContent = 'Algumas informações não puderam ser atualizadas. Confira os dados exibidos.';
+        } catch (e) {
+            console.error('Erro ao gerar relatório:', e);
+            if (orientacao) { orientacao.style.display = 'block'; orientacao.textContent = 'Não foi possível gerar o relatório. Tente novamente.'; }
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '📊 Gerar relatório'; }
+        }
+    }
     function renderizarRelatorioCompras(){
         const compras=filtrarRegistrosRelatorio(comprasList,'COMPRA'),aes=filtrarRegistrosRelatorio(aeList,'AE'),afs=filtrarRegistrosRelatorio(afsList,'AF');relatorioComprasFiltradas=compras;
         const ativos=compras.filter(c=>c.status!=='Concluído'&&c.status!=='Cancelado'),concluidos=compras.filter(c=>c.status==='Concluído').length,pedida=compras.reduce((s,c)=>s+Number(c.qtd_pedida||0),0),saldoQtd=ativos.reduce((s,c)=>s+Math.max(0,Number(c.qtd_pedida||0)-Number(c.qtd_entregue||0)),0);
