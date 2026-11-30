@@ -1042,6 +1042,7 @@ th, td { border-bottom-color: #e8edf3; }
                     <div class="kpi-card purple"><div class="kpi-label">Quantidade pedida</div><div class="kpi-val" id="relKpiPedida">0</div><div class="kpi-sub">Soma das quantidades</div></div>
                     <div class="kpi-card red"><div class="kpi-label">Saldo pendente</div><div class="kpi-val" id="relKpiSaldo">0</div><div class="kpi-sub">Quantidade ainda não recebida</div></div>
                 </div>
+                <p id="relatorioStatusCarga" style="font-size:.8rem;color:var(--muted);margin:0 0 10px;">Atualizando informações...</p>
                 <div class="table-wrap">
                     <table>
                         <thead><tr><th>Pedido / Data</th><th>Setor</th><th>Descrição</th><th>Qtd. pedida</th><th>Entregue</th><th>Saldo</th><th>Status</th></tr></thead>
@@ -1402,8 +1403,13 @@ function abrirModulo(modulo) {
     if (modulo === 'integracao') renderizarCruzamento();
     if (modulo === 'historico') carregarHistoricoCompras();
     if (modulo === 'relatorios') {
-        popularFiltroRelatorioSetores();
-        renderizarRelatorioCompras();
+        const statusRelatorio = document.getElementById('relatorioStatusCarga');
+        if (statusRelatorio) statusRelatorio.textContent = 'Atualizando informações do banco de dados...';
+        // Atualiza a fonte do relatório sempre que a aba é aberta, sem depender do cache da tela.
+        carregarCompras().then(() => {
+            popularFiltroRelatorioSetores();
+            renderizarRelatorioCompras();
+        });
     }
 }
 
@@ -1510,10 +1516,16 @@ function abrirModulo(modulo) {
 
         if (error) {
             console.error('Erro ao carregar compras:', error);
+            const statusRelatorio = document.getElementById('relatorioStatusCarga');
+            const tabelaRelatorio = document.getElementById('tabelaRelatorioComprasBody');
+            if (statusRelatorio) statusRelatorio.textContent = 'Falha ao consultar os pedidos: ' + error.message;
+            if (tabelaRelatorio) tabelaRelatorio.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:22px;color:var(--danger);">Não foi possível carregar os dados. Verifique a conexão e as permissões da tabela compras_pedidos.</td></tr>';
             return;
         }
 
         comprasList = data || [];
+        const statusRelatorio = document.getElementById('relatorioStatusCarga');
+        if (statusRelatorio) statusRelatorio.textContent = comprasList.length + ' pedido(s) carregado(s) do banco de dados.';
         atualizarKpisCompras();
         renderizarDashboard();
         renderizarTabelaCompras();
