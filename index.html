@@ -1372,9 +1372,9 @@ function abrirModulo(modulo) {
         const cores = ['#0ea5e9', '#8b5cf6', '#d97706', '#dc2626', '#16a34a', '#94a3b8'];
         const contagens = estados.map((nome, i) => {
             const n = afs.filter(a => {
-                const st = String(a.statussancao || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+                const st = String(a.statussancao || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
                 if (nome === 'Outros') return !['regular','notificada','advertencia','suspensa','concluida'].includes(st);
-                return st === nome.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+                return st === nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
             }).length;
             return { nome, cor: cores[i], n };
         });
