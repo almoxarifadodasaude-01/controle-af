@@ -893,6 +893,7 @@ th, td { border-bottom-color: #e8edf3; }
                         <div><label>Número da AE *</label><input id="aeNumero" required placeholder="Número da autorização"></div>
                         <div><label>Fornecedor *</label><input id="aeFornecedor" required placeholder="Razão social do fornecedor"></div>
                         <div><label>Data de geração da AE *</label><input type="date" id="aeDataEmissao" required></div>
+                        <div><label>Vigência da ATA/Contrato *</label><input type="date" id="aeVigenciaAta" required></div>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 10px;">
                         <h4 style="color:var(--text-main);">Produtos da AE</h4>
@@ -920,150 +921,7 @@ th, td { border-bottom-color: #e8edf3; }
             </div>
 
 
-            <!-- KPIs -->
-            <div class="kpi-grid">
-                <div class="kpi-card blue" onclick="filtrarStatusRapido('TODOS')">
-                    <div class="kpi-label">Total de Pedidos</div>
-                    <div class="kpi-val" id="kpiTotalPedidos">0</div>
-                    <div class="kpi-sub">Solicitações registradas</div>
-                </div>
-                <div class="kpi-card amber" onclick="filtrarStatusRapido('Aguardando AF')">
-                    <div class="kpi-label">Aguardando AF / Cotação</div>
-                    <div class="kpi-val" id="kpiAguardando">0</div>
-                    <div class="kpi-sub">Em andamento administrativo</div>
-                </div>
-                <div class="kpi-card purple" onclick="filtrarStatusRapido('Entrega Parcial')">
-                    <div class="kpi-label">Entregas Parciais</div>
-                    <div class="kpi-val" id="kpiParciais">0</div>
-                    <div class="kpi-sub">Com saldo a receber</div>
-                </div>
-                <div class="kpi-card green" onclick="filtrarStatusRapido('Concluído')">
-                    <div class="kpi-label">Pedidos Concluídos</div>
-                    <div class="kpi-val" id="kpiConcluidos">0</div>
-                    <div class="kpi-sub">100% entregues no setor</div>
-                </div>
-                <div class="kpi-card red">
-                    <div class="kpi-label">Itens Pendentes (Unid.)</div>
-                    <div class="kpi-val" id="kpiSaldoItens">0</div>
-                    <div class="kpi-sub">Soma de saldos a entregar</div>
-                </div>
-            </div>
-
-            <!-- FORMULÁRIO DE CADASTRO / EDIÇÃO DE COMPRA -->
-            <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
-                    <h3 id="formCompraTitulo" style="color: var(--text-main); font-size: 1.08rem;">➕ Registrar Nova Solicitação de Compra</h3>
-                    <div>
-                        <input type="file" id="inputPdfCompra" accept="application/pdf" style="display: none;" onchange="lerPdfCompraComIA(event)">
-                        <button type="button" id="btnPdfCompra" class="btn btn-outline btn-sm" style="border-color: #38bdf8; color: #0369a1; background: #f0f9ff;" onclick="document.getElementById('inputPdfCompra').click()">
-                            ✨ Importar Pedido PDF com IA
-                        </button>
-                    </div>
-                </div>
-
-                <form id="formCompra" onsubmit="salvarCompra(event)">
-                    <input type="hidden" id="editCompraId" value="">
-                    <div class="form-grid">
-                        <div>
-                            <label>Nº do Pedido / CI / Processo *</label>
-                            <input type="text" id="compNumPedido" required placeholder="Ex: PED 045/2026 ou CI 112">
-                        </div>
-                        <div>
-                            <label>Data do Pedido *</label>
-                            <input type="date" id="compDataPedido" required>
-                        </div>
-                        <div>
-                            <label>Setor Destino *</label>
-                            <select id="compSetor" required></select>
-                        </div>
-                        <div>
-                            <label>Solicitante / Responsável</label>
-                            <input type="text" id="compSolicitante" placeholder="Ex: Dra. Mariana / Coordenação">
-                        </div>
-                        <div>
-                            <label>Quantidade Pedida *</label>
-                            <input type="number" step="0.01" id="compQtdPedida" required placeholder="Ex: 500">
-                        </div>
-                        <div>
-                            <label>Unidade de Medida</label>
-                            <input type="text" id="compUnidade" value="UN" placeholder="UN, CX, FR, PCT...">
-                        </div>
-                        <div>
-                            <label>AF Vinculada (Opcional)</label>
-                            <input type="text" id="compAfVinculada" list="listaAfsExistentes" placeholder="Ex: AF 11919/26">
-                            <datalist id="listaAfsExistentes"></datalist>
-                        </div>
-                        <div>
-                            <label>Situação do Pedido</label>
-                            <select id="compStatus">
-                                <option value="Aguardando AF">Aguardando AF</option>
-                                <option value="Em Cotação">Em Cotação / Licitação</option>
-                                <option value="AF Emitida">AF Emitida (Aguardando Entrega)</option>
-                                <option value="Entrega Parcial">Entrega Parcial</option>
-                                <option value="Concluído">Concluído / Entregue</option>
-                                <option value="Cancelado">Cancelado</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div style="margin-bottom: 14px;">
-                        <label>Descrição do Produto / Material Solicitado *</label>
-                        <textarea id="compItemDescricao" rows="2" required placeholder="Descreva o medicamento, insumo ou material solicitado..."></textarea>
-                    </div>
-
-                    <div style="margin-bottom: 16px;">
-                        <label>Observações (Opcional)</label>
-                        <input type="text" id="compObservacoes" placeholder="Ex: Pedido de urgência para reposição de estoque...">
-                    </div>
-
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button type="submit" id="btnSalvarCompra" class="btn btn-primary">💾 Salvar Pedido de Compra</button>
-                        <button type="button" id="btnCancelarEdicaoCompra" class="btn btn-outline" style="display: none;" onclick="limparFormCompra()">Cancelar Edição</button>
-                        <button type="button" class="btn btn-success" style="margin-left: auto;" onclick="exportarComprasExcel()">📊 Exportar Excel</button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- FILTROS E TABELA DE COMPRAS -->
-            <div class="card">
-                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-                    <h3 style="font-size: 1.05rem;">📋 Acompanhamento de Pedidos</h3>
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap; flex: 1; justify-content: flex-end;">
-                        <select id="filtroCompraSetor" onchange="renderizarTabelaCompras()" style="width: auto; min-width: 160px;">
-                            <option value="TODOS">Todos os Setores</option>
-                        </select>
-                        <select id="filtroCompraStatus" onchange="renderizarTabelaCompras()" style="width: auto; min-width: 170px;">
-                            <option value="ATIVOS">Apenas Pendentes / Ativos</option>
-                            <option value="TODOS">Todos os Status</option>
-                            <option value="Aguardando AF">Aguardando AF</option>
-                            <option value="Em Cotação">Em Cotação</option>
-                            <option value="AF Emitida">AF Emitida</option>
-                            <option value="Entrega Parcial">Entrega Parcial</option>
-                            <option value="Concluído">Concluído</option>
-                        </select>
-                        <input type="text" id="buscaCompra" placeholder="🔎 Buscar pedido, item, AF..." oninput="renderizarTabelaCompras()" style="max-width: 260px;">
-                    </div>
-                </div>
-
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Pedido / Data</th>
-                                <th>Setor / Solicitante</th>
-                                <th>Item Solicitado</th>
-                                <th>Qtd. Pedida vs. Entregue</th>
-                                <th>AF Vinculada</th>
-                                <th>Status</th>
-                                <th style="text-align: right;">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaComprasBody">
-                            <tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--muted);">Carregando pedidos...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            <!-- Acompanhamento de pedidos e indicadores foi centralizado em Relatórios Gerenciais. -->
         </section>
 
         <!-- MÓDULO 2: CONTROLE DE AFs INTEGRADO -->
@@ -2021,6 +1879,7 @@ function abrirModulo(modulo) {
  "numero_ae":"string",
  "fornecedor":"string",
  "data_emissao":"YYYY-MM-DD",
+ "vigencia_ata":"YYYY-MM-DD",
  "itens":[{"descricao":"string","quantidade":0,"valor_unitario":0,"valor_total":0}]
 }
 Não invente valores. Se um campo não estiver no documento, use string vazia ou 0. Inclua todos os produtos, um por item.
@@ -2033,6 +1892,7 @@ ${texto.slice(0,24000)}`;
             document.getElementById('aeNumero').value = dados.numero_ae || '';
             document.getElementById('aeFornecedor').value = dados.fornecedor || '';
             document.getElementById('aeDataEmissao').value = dataISOAE(dados.data_emissao);
+            document.getElementById('aeVigenciaAta').value = dataISOAE(dados.vigencia_ata);
             document.getElementById('aeItensBody').innerHTML = '';
             (dados.itens || []).forEach(item => adicionarItemAE(item));
             if (!(dados.itens || []).length) adicionarItemAE();
@@ -2072,6 +1932,7 @@ ${texto.slice(0,24000)}`;
                 numero_ae: numero,
                 fornecedor,
                 data_emissao: document.getElementById('aeDataEmissao').value || null,
+                vigencia_ata: document.getElementById('aeVigenciaAta').value || null,
                 valor_total: itens.reduce((s,i) => s + i.valor_total, 0),
                 status: 'Aguardando empenho',
                 origem_cadastro: aePdfArquivo ? 'pdf' : 'manual',
