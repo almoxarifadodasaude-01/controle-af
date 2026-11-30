@@ -1967,8 +1967,10 @@ function abrirModulo(modulo) {
             const quantidade = Number(tr.querySelector('.ae-qtd').value || 0);
             const unitario = Number(tr.querySelector('.ae-unitario').value || 0);
             return {
+                codigo_produto: null,
                 descricao: tr.querySelector('.ae-descricao').value.trim(),
                 quantidade,
+                unidade: 'UN',
                 valor_unitario: unitario,
                 valor_total: Math.round(quantidade * unitario * 100) / 100
             };
