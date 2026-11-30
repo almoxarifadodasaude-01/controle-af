@@ -2077,7 +2077,7 @@ ${texto.slice(0,24000)}`;
             <td><strong>${escapeHtml(a.numero_ae)}</strong><br><small>${a.data_emissao ? new Date(a.data_emissao+'T12:00:00').toLocaleDateString('pt-BR') : 'Data não informada'}</small></td>
             <td>${escapeHtml(a.fornecedor)}</td>
             <td>${a.numero_empenho ? '<strong>' + escapeHtml(a.numero_empenho) + '</strong>' : '<button type="button" class="btn btn-outline btn-sm" onclick="registrarEmpenhoAE(' + a.id + ')">Registrar empenho</button>'}</td>
-            <td>${escapeHtml(aeItensResumo(a.id))}</td>
+            <td>${aeItensResumo(a.id)}</td>
             <td style="white-space:nowrap">${moedaAE(a.valor_total)}</td>
             <td>${escapeHtml(a.status)}</td>
             <td>${a.pdf_storage_path ? '<button type="button" class="btn btn-outline btn-sm" onclick="abrirPdfAE(' + a.id + ')">📎 PDF</button>' : '—'}</td>
@@ -2098,9 +2098,26 @@ ${texto.slice(0,24000)}`;
         if (error) { alert('Não foi possível registrar o empenho: ' + error.message); return; }
         await carregarAEs();
     }
+    function formatarQuantidadeAE(valor) {
+        return Number(valor || 0).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+    }
     function aeItensResumo(id) {
-        const a = aeList.find(x => x.id === id);
-        return a && Array.isArray(a.itens) ? a.itens.map(i => i.descricao).join(', ') : 'Itens cadastrados';
+        const a = aeList.find(x => Number(x.id) === Number(id));
+        if (!a || !Array.isArray(a.itens) || !a.itens.length) return '<small style="color:var(--muted)">Itens não informados</small>';
+        return a.itens.map(i => {
+            const solicitada = Number(i.quantidade || 0);
+            const recebida = Math.min(solicitada, Number(i.quantidade_recebida || 0));
+            const pendente = Math.max(0, solicitada - recebida);
+            const percentual = solicitada > 0 ? Math.min(100, Math.round(recebida / solicitada * 100)) : 0;
+            const unidade = escapeHtml(i.unidade || 'UN');
+            const status = pendente <= 0 ? '<span style="color:#15803d;font-weight:700">Concluído</span>' : (recebida > 0 ? '<span style="color:#a16207;font-weight:700">Entrega parcial</span>' : '<span style="color:var(--muted)">Aguardando entrega</span>');
+            return '<div style="padding:6px 0;border-bottom:1px solid #e2e8f0;min-width:190px">' +
+                '<strong>' + escapeHtml(i.descricao || 'Produto') + '</strong>' +
+                '<div style="font-size:.75rem;color:var(--muted);margin-top:3px">Solicitado: ' + formatarQuantidadeAE(solicitada) + ' ' + unidade +
+                ' · Recebido: <b style="color:#15803d">' + formatarQuantidadeAE(recebida) + '</b> · Pendente: <b style="color:' + (pendente > 0 ? '#b91c1c' : '#15803d') + '">' + formatarQuantidadeAE(pendente) + '</b></div>' +
+                '<div style="height:5px;background:#e2e8f0;border-radius:99px;margin-top:5px;overflow:hidden"><div style="height:5px;width:' + percentual + '%;background:#16a34a;border-radius:99px"></div></div>' +
+                '<div style="font-size:.7rem;margin-top:3px">' + status + ' · ' + percentual + '% recebido</div></div>';
+        }).join('');
     }
     async function abrirPdfAE(id) {
         const a = aeList.find(x => x.id === id);
