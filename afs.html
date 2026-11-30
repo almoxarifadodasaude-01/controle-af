@@ -1453,6 +1453,11 @@ th, td { border-bottom-color: #e8edf3; }
             <label>Valor da Entrega (R$)</label>
             <input type="number" step="0.01" id="parcialValor" required placeholder="0.00">
         </div>
+        <div id="parcialItensAe" style="margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--card-bg,#f8fafc);">
+            <strong>Produtos recebidos nesta entrega</strong>
+            <p style="font-size:.78rem;color:var(--muted);margin:4px 0 10px;">Informe a quantidade recebida de cada item da AE vinculada. Deixe zero quando o produto não chegou.</p>
+            <div id="parcialItensAeLista"><small>Carregando itens da AE...</small></div>
+        </div>
         <div style="margin-bottom: 15px;">
             <label>Data da Entrega</label>
             <input type="date" id="parcialData" required>
@@ -2327,24 +2332,35 @@ restaurarSessaoAFs();
         }
     }
 
-    function openModalParcial(id, indexParcial = -1) {
+    async function openModalParcial(id, indexParcial = -1) {
         document.getElementById('modalAfId').value = id;
         document.getElementById('modalParcialIndex').value = indexParcial;
-        
-        const af = afs.find(item => item.id === id);
-        if (indexParcial >= 0 && af && af.parciais && af.parciais[indexParcial]) {
-            const item = af.parciais[indexParcial];
-            document.getElementById('modalParcialTitle').innerText = '✏️ Editar Entrega Parcial';
-            document.getElementById('parcialNf').value = item.nf || '';
-            document.getElementById('parcialValor').value = item.valor || '';
-            document.getElementById('parcialData').value = item.data || new Date().toISOString().split('T')[0];
+        const af = afs.find(item => Number(item.id) === Number(id));
+        const existente = indexParcial >= 0 && af && af.parciais && af.parciais[indexParcial];
+        document.getElementById('modalParcialTitle').innerText = existente ? '✏️ Editar Entrega Parcial' : '📦 Registrar Entrega Parcial';
+        document.getElementById('parcialNf').value = existente ? (existente.nf || '') : '';
+        document.getElementById('parcialValor').value = existente ? (existente.valor || '') : '';
+        document.getElementById('parcialData').value = existente ? (existente.data || new Date().toISOString().split('T')[0]) : new Date().toISOString().split('T')[0];
+        const lista = document.getElementById('parcialItensAeLista');
+        lista.innerHTML = '<small>Carregando itens da AE...</small>';
+        if (af && af.ae_id) {
+            const { data: itens, error } = await _supabase.from('ae_itens').select('id,descricao,quantidade,unidade,quantidade_recebida').eq('ae_id', af.ae_id).order('ordem');
+            if (error) {
+                lista.innerHTML = '<small style="color:#dc2626">Não foi possível carregar os itens: ' + escapeHtml(error.message) + '</small>';
+            } else {
+                const salvos = existente && Array.isArray(existente.itens) ? existente.itens : [];
+                lista.innerHTML = (itens || []).map(item => {
+                    const anterior = salvos.find(x => Number(x.ae_item_id) === Number(item.id));
+                    const valor = anterior ? Number(anterior.quantidade || 0) : 0;
+                    const saldo = Math.max(0, Number(item.quantidade || 0) - Number(item.quantidade_recebida || 0) + valor);
+                    return '<label style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:.82rem;">' +
+                        '<span>' + escapeHtml(item.descricao) + '<small style="display:block;color:var(--muted)">Saldo disponível nesta AE: ' + saldo.toLocaleString('pt-BR') + ' ' + escapeHtml(item.unidade || 'UN') + '</small></span>' +
+                        '<input type="number" min="0" max="' + saldo + '" step="0.001" value="' + valor + '" data-ae-item-id="' + item.id + '" data-max="' + saldo + '" style="width:100%"></label>';
+                }).join('') || '<small>Esta AF não está vinculada a uma AE com itens.</small>';
+            }
         } else {
-            document.getElementById('modalParcialTitle').innerText = '📦 Registrar Entrega Parcial';
-            document.getElementById('parcialNf').value = '';
-            document.getElementById('parcialValor').value = '';
-            document.getElementById('parcialData').value = new Date().toISOString().split('T')[0];
+            lista.innerHTML = '<small>AF sem AE vinculada. O registro financeiro continua disponível, mas não há itens para atualizar.</small>';
         }
-
         document.getElementById('modalParcial').style.display = 'flex';
     }
     function closeModalParcial() { document.getElementById('modalParcial').style.display = 'none'; }
@@ -2355,26 +2371,49 @@ restaurarSessaoAFs();
         const nf = document.getElementById('parcialNf').value.trim();
         const valor = parseFloat(document.getElementById('parcialValor').value) || 0;
         const data = document.getElementById('parcialData').value;
-
-        const af = afs.find(item => item.id === id);
-        if(af && nf && data) {
-            const parciais = af.parciais || [];
-            const novoObj = { nf, valor, data, usuario: usuarioLogado ? usuarioLogado.nome : 'Almoxarife' };
-
-            if (indexParcial >= 0 && indexParcial < parciais.length) {
-                parciais[indexParcial] = novoObj;
-                registrarLog(`Editou entrega parcial NF ${nf} na AF: ${af.numaf || af.numAf}`, af.numaf || af.numAf);
-            } else {
-                parciais.push(novoObj);
-                registrarLog(`Registrou entrega parcial NF ${nf} na AF: ${af.numaf || af.numAf}`, af.numaf || af.numAf);
+        const af = afs.find(item => Number(item.id) === id);
+        if (!af || !nf || !data) { alert('Informe a nota fiscal e a data da entrega.'); return; }
+        const itensRecebidos = Array.from(document.querySelectorAll('#parcialItensAeLista [data-ae-item-id]')).map(input => ({
+            ae_item_id: Number(input.dataset.aeItemId),
+            quantidade: Number(input.value) || 0
+        })).filter(item => item.quantidade > 0);
+        for (const input of document.querySelectorAll('#parcialItensAeLista [data-ae-item-id]')) {
+            if ((Number(input.value) || 0) > Number(input.dataset.max)) {
+                alert('A quantidade informada ultrapassa o saldo disponível do item.'); return;
             }
-
-            const statussancao = (af.statussancao !== 'Entregue' && af.statussancao !== 'Saldo Cancelado') ? 'Entrega Parcial' : af.statussancao;
-
-            await _supabase.from('afs').update({ parciais, statussancao }).eq('id', id);
-            closeModalParcial();
-            fetchAfs();
         }
+        const parciais = [...(af.parciais || [])];
+        const novoObj = { nf, valor, data, itens: itensRecebidos, usuario: usuarioLogado ? usuarioLogado.nome : 'Almoxarife' };
+        if (indexParcial >= 0 && indexParcial < parciais.length) {
+            parciais[indexParcial] = novoObj;
+        } else {
+            parciais.push(novoObj);
+        }
+        const statussancao = (af.statussancao !== 'Entregue' && af.statussancao !== 'Saldo Cancelado') ? 'Entrega Parcial' : af.statussancao;
+        const { error } = await _supabase.from('afs').update({ parciais, statussancao }).eq('id', id);
+        if (error) { alert('Erro ao salvar entrega: ' + error.message); return; }
+        if (af.ae_id) {
+            const { data: todos, error: erroAfs } = await _supabase.from('afs').select('parciais').eq('ae_id', af.ae_id);
+            if (erroAfs) { alert('Entrega salva, mas não foi possível recalcular os saldos da AE: ' + erroAfs.message); }
+            else {
+                const totais = {};
+                (todos || []).forEach(reg => (reg.parciais || []).forEach(p => (p.itens || []).forEach(item => {
+                    const k = Number(item.ae_item_id); totais[k] = (totais[k] || 0) + Number(item.quantidade || 0);
+                })));
+                const { data: itensAe, error: erroItens } = await _supabase.from('ae_itens').select('id,quantidade').eq('ae_id', af.ae_id);
+                if (erroItens) alert('Entrega salva, mas não foi possível consultar os itens da AE: ' + erroItens.message);
+                else {
+                    for (const item of (itensAe || [])) {
+                        const recebido = totais[Number(item.id)] || 0;
+                        const { error: erroUpdate } = await _supabase.from('ae_itens').update({ quantidade_recebida: recebido }).eq('id', item.id);
+                        if (erroUpdate) { alert('Entrega salva, mas houve erro ao atualizar o saldo de um item: ' + erroUpdate.message); break; }
+                    }
+                }
+            }
+        }
+        registrarLog((indexParcial >= 0 ? 'Editou' : 'Registrou') + ' entrega parcial NF ' + nf + ' na AF: ' + (af.numaf || af.numAf), af.numaf || af.numAf);
+        closeModalParcial();
+        await fetchAfs();
     }
 
     async function deleteParcial(id, indexParcial) {
@@ -2386,9 +2425,19 @@ restaurarSessaoAFs();
             if (parciais.length === 0 && statussancao === 'Entrega Parcial') {
                 statussancao = 'Regular';
             }
-            await _supabase.from('afs').update({ parciais, statussancao }).eq('id', id);
+            const { error } = await _supabase.from('afs').update({ parciais, statussancao }).eq('id', id);
+            if (error) { alert('Erro ao excluir entrega: ' + error.message); return; }
+            if (af.ae_id) {
+                const { data: todos } = await _supabase.from('afs').select('parciais').eq('ae_id', af.ae_id);
+                const totais = {};
+                (todos || []).forEach(reg => (reg.parciais || []).forEach(p => (p.itens || []).forEach(item => {
+                    const k = Number(item.ae_item_id); totais[k] = (totais[k] || 0) + Number(item.quantidade || 0);
+                })));
+                const { data: itensAe } = await _supabase.from('ae_itens').select('id').eq('ae_id', af.ae_id);
+                for (const item of (itensAe || [])) await _supabase.from('ae_itens').update({ quantidade_recebida: totais[Number(item.id)] || 0 }).eq('id', item.id);
+            }
             registrarLog(`Excluiu entrega parcial na AF: ${af.numaf || af.numAf}`, af.numaf || af.numAf);
-            fetchAfs();
+            await fetchAfs();
         }
     }
 
