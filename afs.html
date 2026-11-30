@@ -796,14 +796,23 @@ th, td { border-bottom-color: #e8edf3; }
 .quick-nav .btn { border-radius: 999px; }
 .quick-nav .btn:first-child { background: var(--sia-primary); border-color: var(--sia-primary); color: #fff; }
 
-</style>
+
+        /* Identidade visual alinhada ao portal principal */
+        :root { --primary:#1769aa; --primary-dark:#105487; --success:#16845b; --warning:#c98218; --danger:#c2414b; --bg-page:#f3f6fa; --border:#e2e9f1; --radius-card:16px; --radius-inner:10px; }
+        body { color:#40536a; }
+        .btn, button.btn, .btn-mini { border-radius:10px; font-weight:600; letter-spacing:0; box-shadow:none; }
+        .btn { min-height:36px; }
+        .btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid rgba(23,105,170,.18); outline-offset:2px; }
+        .card, .metric-card, .panel, .modal-content { box-shadow:0 4px 16px rgba(20,36,58,.045); }
+        table th { letter-spacing:.035em; }
+    </style>
 </head>
 <body>
 
 <!-- Tela de Login -->
 <div id="loginOverlay" class="login-overlay">
     <div class="login-card">
-        <h2 style="margin-bottom: 5px; color: #1e293b;">🏛️ Acesso ao Sistema</h2>
+        <h2 style="margin-bottom: 5px; color: #1e293b;"> Acesso ao Sistema</h2>
         <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 20px;">Almoxarifado da Saúde — Avaré</p>
         <form onsubmit="event.preventDefault(); fazerLoginManual();">
             <div style="margin-bottom: 15px;">
@@ -836,37 +845,37 @@ th, td { border-bottom-color: #e8edf3; }
 <!-- Cabeçalho Oficial Minimalista -->
 
 <div class="quick-nav no-print" id="quickNav">
-    <button class="btn" type="button" onclick="scrollToSection('mainCardForm')">➕ Nova AF</button>
-    <button class="btn btn-outline" type="button" onclick="focusSearch()">🔎 Buscar AF</button>
-    <button class="btn btn-outline" type="button" onclick="openModalFornecedores()">📖 Contatos</button>
-    <button class="btn btn-outline" type="button" onclick="openNotifications()">🔔 Notificações <span id="notifBadge" class="notif-badge" style="display:none;margin-left:3px;">0</span></button>
-    <button class="btn btn-outline" type="button" onclick="openModalRelatorio()">📊 Relatórios</button>
-    <button class="btn btn-outline" type="button" id="btnGestaoSetores" onclick="openModalSetores()" style="display:none;">🏷️ Setores</button>
+    <button class="btn" type="button" onclick="scrollToSection('mainCardForm')"> Nova AF</button>
+    <button class="btn btn-outline" type="button" onclick="focusSearch()"> Buscar AF</button>
+    <button class="btn btn-outline" type="button" onclick="openModalFornecedores()"> Contatos</button>
+    <button class="btn btn-outline" type="button" onclick="openNotifications()"> Notificações <span id="notifBadge" class="notif-badge" style="display:none;margin-left:3px;">0</span></button>
+    <button class="btn btn-outline" type="button" onclick="openModalRelatorio()"> Relatórios</button>
+    <button class="btn btn-outline" type="button" id="btnGestaoSetores" onclick="openModalSetores()" style="display:none;"> Setores</button>
 </div>
 
 <div id="notificationPanel" class="notification-panel no-print">
-    <div class="notification-head"><strong>🔔 Alertas e próximas ações</strong><button class="btn btn-outline btn-mini" type="button" onclick="closeNotifications()">✕</button></div>
+    <div class="notification-head"><strong> Alertas e próximas ações</strong><button class="btn btn-outline btn-mini" type="button" onclick="closeNotifications()">✕</button></div>
     <div id="notificationList"></div>
 </div>
 
 <div class="dashboard-grid no-print" id="v2Dashboard">
     <div class="metric-card metric-danger" onclick="applyStatusQuickFilter('Cobrado')">
-        <div class="metric-label">🔴 Atrasadas</div><div class="metric-value" id="v2Atrasadas">0</div><div class="metric-sub">Precisam de cobrança</div>
+        <div class="metric-label"> Atrasadas</div><div class="metric-value" id="v2Atrasadas">0</div><div class="metric-sub">Precisam de cobrança</div>
     </div>
     <div class="metric-card metric-warning" onclick="filterToday()">
-        <div class="metric-label">🟡 Vencem hoje</div><div class="metric-value" id="v2Hoje">0</div><div class="metric-sub">Prazo final hoje</div>
+        <div class="metric-label"> Vencem hoje</div><div class="metric-value" id="v2Hoje">0</div><div class="metric-sub">Prazo final hoje</div>
     </div>
     <div class="metric-card metric-info" onclick="applyStatusQuickFilter('Entrega Parcial')">
-        <div class="metric-label">📦 Parciais</div><div class="metric-value" id="v2Parciais">0</div><div class="metric-sub">Aguardam conclusão</div>
+        <div class="metric-label"> Parciais</div><div class="metric-value" id="v2Parciais">0</div><div class="metric-sub">Aguardam conclusão</div>
     </div>
     <div class="metric-card metric-purple" onclick="applyStatusQuickFilter('Notificado')">
-        <div class="metric-label">⚠️ Sanções</div><div class="metric-value" id="v2Sancoes">0</div><div class="metric-sub">Notificado/advertido/multado</div>
+        <div class="metric-label"> Sanções</div><div class="metric-value" id="v2Sancoes">0</div><div class="metric-sub">Notificado/advertido/multado</div>
     </div>
     <div class="metric-card metric-success" onclick="applyStatusQuickFilter('Entregue')">
-        <div class="metric-label">✅ Concluídas</div><div class="metric-value" id="v2Entregues">0</div><div class="metric-sub">AFs entregues</div>
+        <div class="metric-label"> Concluídas</div><div class="metric-value" id="v2Entregues">0</div><div class="metric-sub">AFs entregues</div>
     </div>
     <div class="metric-card metric-dark">
-        <div class="metric-label">💰 Saldo pendente</div><div class="metric-value" id="v2Pendente">R$ 0,00</div><div class="metric-sub">Valor ainda não entregue</div>
+        <div class="metric-label"> Saldo pendente</div><div class="metric-value" id="v2Pendente">R$ 0,00</div><div class="metric-sub">Valor ainda não entregue</div>
     </div>
 </div>
 
@@ -875,25 +884,25 @@ th, td { border-bottom-color: #e8edf3; }
     <div class="panel" style="background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%) !important; border-left: 5px solid #7c3aed;">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 1.25rem;">🤖</span>
+                <span style="font-size: 1.25rem;"></span>
                 <div>
                     <h3 style="margin: 0; color: #1e293b;">Briefing Inteligente do Dia</h3>
                     <span id="iaBriefingSub" style="font-size: 0.75rem; color: #64748b;">Análise automática de gargalos e prioridades</span>
                 </div>
             </div>
             <button type="button" id="btnAtualizarBriefing" class="btn btn-outline btn-mini" onclick="gerarBriefingGargalosIA(true)" style="background: #fff; font-weight: 700; padding: 5px 10px;">
-                🔄 Atualizar
+                 Atualizar
             </button>
         </div>
         <div id="iaBriefingConteudo" style="font-size: 0.88rem; color: #334155; line-height: 1.65;">
-            ⏳ Carregando dados das AFs para gerar o diagnóstico...
+             Carregando dados das AFs para gerar o diagnóstico...
         </div>
     </div>
 
     <!-- Coluna Direita: Resumo da Base + Inspiração do Dia -->
     <div class="panel panel-right-flex">
         <div>
-            <h3>📊 Resumo da base</h3>
+            <h3> Resumo da base</h3>
             <div id="dataHealth" class="data-health"></div>
             <div style="margin-top:14px; font-size:.8rem; color:#475569; line-height:1.6;">
                 O painel é atualizado sempre que os registros do Supabase são recarregados. Use os indicadores acima como atalhos para os filtros.
@@ -903,10 +912,10 @@ th, td { border-bottom-color: #e8edf3; }
         <!-- Campo de Frases Motivacionais com IA -->
         <div class="motivational-box">
             <div class="motivational-header">
-                <span class="motivational-title">💡 Inspiração do Dia</span>
-                <button type="button" class="btn btn-outline btn-mini" onclick="sortearFraseMotivacional(true)" title="Gerar nova frase com IA">🔄 Nova frase</button>
+                <span class="motivational-title"> Inspiração do Dia</span>
+                <button type="button" class="btn btn-outline btn-mini" onclick="sortearFraseMotivacional(true)" title="Gerar nova frase com IA"> Nova frase</button>
             </div>
-            <p id="fraseTexto" class="motivational-quote">✨ Aguardando carregamento...</p>
+            <p id="fraseTexto" class="motivational-quote"> Aguardando carregamento...</p>
             <div id="fraseAutor" class="motivational-author"></div>
         </div>
     </div>
@@ -920,14 +929,14 @@ th, td { border-bottom-color: #e8edf3; }
     <!-- Área de Importação Inteligente de PDF -->
     <div style="background: #f0f9ff; border: 2px dashed #38bdf8; border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
       <div>
-        <strong style="color: #0369a1; font-size: 0.95rem; display: block;">✨ Preenchimento Automático com IA</strong>
+        <strong style="color: #0369a1; font-size: 0.95rem; display: block;"> Preenchimento Automático com IA</strong>
         <span style="color: #475569; font-size: 0.8rem;">Suba o PDF da AF ou Nota de Empenho para preencher os campos sozinho.</span>
       </div>
       
       <div>
         <input type="file" id="input-pdf-af" accept="application/pdf" style="display: none;" onchange="processarPdfComIA(event)">
         <button type="button" id="btn-importar-pdf-af" onclick="document.getElementById('input-pdf-af').click()" style="background: #0284c7; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer;">
-          📄 Importar PDF da AF
+           Importar PDF da AF
         </button>
       </div>
     </div>
@@ -1006,13 +1015,13 @@ th, td { border-bottom-color: #e8edf3; }
 <!-- Seção de Importação e Exportação Excel -->
 <div id="mainExcelActions" class="excel-actions no-print">
     <div class="controls-group">
-        <strong>📥 Importar / Exportar:</strong>
+        <strong> Importar / Exportar:</strong>
         <input type="file" id="excelFileInput" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, .csv" style="display: none;" onchange="importExcel(event)">
-        <button type="button" class="btn btn-outline" onclick="document.getElementById('excelFileInput').click()">📁 Selecionar Planilha</button>
-        <button type="button" class="btn btn-outline" onclick="downloadModelo()">📄 Modelo Excel</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('excelFileInput').click()"> Selecionar Planilha</button>
+        <button type="button" class="btn btn-outline" onclick="downloadModelo()"> Modelo Excel</button>
     </div>
     <div class="controls-group">
-        <button type="button" class="btn btn-success" onclick="exportExcel()">📊 Exportar para Excel</button>
+        <button type="button" class="btn btn-success" onclick="exportExcel()"> Exportar para Excel</button>
     </div>
 </div>
 
@@ -1052,9 +1061,9 @@ th, td { border-bottom-color: #e8edf3; }
 <!-- Funcionalidade 4: Copiloto de Consulta Rápida ("Pergunte ao Almoxarifado") -->
 <div class="card no-print" style="background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%) !important; border: 1px solid #bfdbfe; border-left: 5px solid #2563eb; padding: 14px 18px; margin-bottom: 15px;">
     <form onsubmit="event.preventDefault(); perguntarAoAlmoxarifadoIA();" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-        <span style="font-size: 1.15rem;">💬</span>
+        <span style="font-size: 1.15rem;"></span>
         <input type="text" id="inputPerguntaIA" placeholder="Pergunte à IA sobre as AFs (ex: Quais AFs estão atrasadas? Quanto falta da Medilar? Tem AF de luva?)" style="flex: 1; min-width: 260px; background: #fff; border: 1px solid #93c5fd;">
-        <button type="submit" id="btnPerguntarIA" style="background: #1d4ed8; padding: 9px 16px;">✨ Perguntar à IA</button>
+        <button type="submit" id="btnPerguntarIA" style="background: #1d4ed8; padding: 9px 16px;"> Perguntar à IA</button>
         <button type="button" id="btnLimparPerguntaIA" class="btn btn-outline" style="display: none; background: #fff;" onclick="limparRespostaIA()">✕ Limpar</button>
     </form>
     <div id="boxRespostaIA" style="display: none; margin-top: 12px; padding: 12px 14px; background: #fff; border-radius: 8px; border: 1px solid #dbeafe; font-size: 0.88rem; color: #1e293b; line-height: 1.6;"></div>
@@ -1114,7 +1123,7 @@ th, td { border-bottom-color: #e8edf3; }
 <div id="modalFornecedores" class="modal">
     <div class="modal-content" style="max-width: 900px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <h3>📖 Agenda de Contatos de Fornecedores</h3>
+            <h3> Agenda de Contatos de Fornecedores</h3>
             <button type="button" class="btn btn-outline btn-mini" onclick="closeModalFornecedores()">✕</button>
         </div>
 
@@ -1153,7 +1162,7 @@ th, td { border-bottom-color: #e8edf3; }
         </form>
 
         <div style="margin-bottom: 12px;">
-            <input type="text" id="buscaFornecedor" placeholder="🔎 Filtrar fornecedor, CNPJ, representante ou insumo..." oninput="renderFornecedoresTable()">
+            <input type="text" id="buscaFornecedor" placeholder=" Filtrar fornecedor, CNPJ, representante ou insumo..." oninput="renderFornecedoresTable()">
         </div>
 
         <div style="max-height: 350px; overflow-y: auto;">
@@ -1178,7 +1187,7 @@ th, td { border-bottom-color: #e8edf3; }
 
 <div id="modalAnexoNotificacao" class="modal">
     <div class="modal-content" style="max-width: 480px;">
-        <h3>📎 Anexar Notificação (PDF)</h3>
+        <h3> Anexar Notificação (PDF)</h3>
         <br>
         <input type="hidden" id="anexoAfId">
         <div style="margin-bottom: 15px;">
@@ -1187,7 +1196,7 @@ th, td { border-bottom-color: #e8edf3; }
         </div>
         <div id="anexoAtualContainer" style="display:none; margin-bottom: 15px; font-size: 0.85rem;">
             <span>Documento atual: </span>
-            <a id="anexoAtualLink" href="#" target="_blank" style="color: var(--primary); font-weight: bold; text-decoration: underline;">📄 Ver PDF anexado</a>
+            <a id="anexoAtualLink" href="#" target="_blank" style="color: var(--primary); font-weight: bold; text-decoration: underline;"> Ver PDF anexado</a>
         </div>
         <div style="display: flex; gap: 10px; justify-content: flex-end;">
             <button type="button" class="btn-outline" onclick="closeModalAnexo()">Cancelar</button>
@@ -1198,7 +1207,7 @@ th, td { border-bottom-color: #e8edf3; }
 
 <div id="modalConfig" class="modal">
     <div class="modal-content" style="max-width: 550px;">
-        <h3>⚙️ Configurações Gerais do Sistema</h3>
+        <h3> Configurações Gerais do Sistema</h3>
         <br>
         <form id="configForm">
             <div style="margin-bottom: 12px;">
@@ -1233,7 +1242,7 @@ th, td { border-bottom-color: #e8edf3; }
 
 <div id="modalObsSancao" class="modal">
     <div class="modal-content" style="max-width: 480px;">
-        <h3>📝 Registrar Detalhes / Obs da Sanção</h3>
+        <h3> Registrar Detalhes / Obs da Sanção</h3>
         <br>
         <input type="hidden" id="obsSancaoAfId">
         <input type="hidden" id="obsSancaoNovoStatus">
@@ -1250,7 +1259,7 @@ th, td { border-bottom-color: #e8edf3; }
 
 <div id="modalCancelarSaldo" class="modal">
     <div class="modal-content" style="max-width: 480px;">
-        <h3>🚫 Cancelar Saldo Restante da AF</h3>
+        <h3> Cancelar Saldo Restante da AF</h3>
         <br>
         <input type="hidden" id="cancelSaldoAfId">
         <div style="margin-bottom: 12px;">
@@ -1270,7 +1279,7 @@ th, td { border-bottom-color: #e8edf3; }
 
 <div id="modalLogs" class="modal">
     <div class="modal-content" style="max-width: 700px;">
-        <h3>📜 Histórico Completo de Auditoria (Logs)</h3>
+        <h3> Histórico Completo de Auditoria (Logs)</h3>
         <br>
         <div style="max-height: 350px; overflow-y: auto;">
             <table style="width: 100%;">
@@ -1293,7 +1302,7 @@ th, td { border-bottom-color: #e8edf3; }
 
 <div id="modalRelatorio" class="modal">
     <div class="modal-content" style="max-width: 450px;">
-        <h3>🖨️ Emitir Relatório Personalizado</h3>
+        <h3> Emitir Relatório Personalizado</h3>
         <br>
         <div style="margin-bottom: 15px;">
             <label>Tipo de Relatório</label>
@@ -1310,14 +1319,14 @@ th, td { border-bottom-color: #e8edf3; }
         </div>
         <div style="display: flex; gap: 10px; justify-content: flex-end;">
             <button type="button" class="btn-outline" onclick="closeModalRelatorio()">Cancelar</button>
-            <button type="button" class="btn" style="background: var(--primary);" onclick="confirmarEImprimirRelatorio()">🖨️ Imprimir / Salvar PDF</button>
+            <button type="button" class="btn" style="background: var(--primary);" onclick="confirmarEImprimirRelatorio()"> Imprimir / Salvar PDF</button>
         </div>
     </div>
 </div>
 
 <div id="modalSetores" class="modal">
     <div class="modal-content">
-        <h3>🎨 Gestão de Setores e Cores</h3>
+        <h3> Gestão de Setores e Cores</h3>
         <br>
         <form id="setorAddForm" style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px;">
             <input type="hidden" id="editSetorId" value="">
@@ -1358,7 +1367,7 @@ th, td { border-bottom-color: #e8edf3; }
 
 <div id="modalUsuarios" class="modal">
     <div class="modal-content">
-        <h3>👥 Gestão de Funcionários do Almoxarifado</h3>
+        <h3> Gestão de Funcionários do Almoxarifado</h3>
         <br>
         <div style="background:#eff6ff;border:1px solid #bfdbfe;padding:14px;border-radius:8px;margin-bottom:18px;line-height:1.5;">
             <strong>Cadastro seguro de funcionários</strong><br>
@@ -1388,7 +1397,7 @@ th, td { border-bottom-color: #e8edf3; }
 <div id="modalCobranca" class="modal">
     <div class="modal-content" style="max-width: 580px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <h3>📞 Registrar & Gerar Cobrança</h3>
+            <h3> Registrar & Gerar Cobrança</h3>
             <button type="button" class="btn btn-outline btn-mini" onclick="closeModalCobranca()">✕</button>
         </div>
 
@@ -1397,7 +1406,7 @@ th, td { border-bottom-color: #e8edf3; }
         <!-- Bloco Gerador de Mensagem com IA -->
         <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px; margin-bottom: 15px;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
-                <strong style="font-size: 0.85rem; color: #0369a1;">✨ Mensagem Formal de Cobrança (IA)</strong>
+                <strong style="font-size: 0.85rem; color: #0369a1;"> Mensagem Formal de Cobrança (IA)</strong>
                 <div style="display: flex; gap: 6px;">
                     <select id="cobrancaTom" style="width: auto; padding: 4px 8px; font-size: 0.78rem;">
                         <option value="amigavel">1º Aviso (Cordial)</option>
@@ -1405,17 +1414,17 @@ th, td { border-bottom-color: #e8edf3; }
                         <option value="notificacao">Último Aviso (Pré-Notificação/Sanção)</option>
                     </select>
                     <button type="button" id="btnGerarTextoCobranca" class="btn btn-mini" style="background: #0284c7; padding: 5px 10px; font-size: 0.78rem;" onclick="gerarMensagemCobrancaIA()">
-                        ✨ Gerar Texto
+                         Gerar Texto
                     </button>
                 </div>
             </div>
 
-            <textarea id="textoCobrancaGerado" rows="6" placeholder="Clique em '✨ Gerar Texto' para a IA redigir a cobrança oficial com os dados desta AF, itens e dias de atraso..." style="font-size: 0.83rem; background: #fff; margin-bottom: 8px;"></textarea>
+            <textarea id="textoCobrancaGerado" rows="6" placeholder="Clique em ' Gerar Texto' para a IA redigir a cobrança oficial com os dados desta AF, itens e dias de atraso..." style="font-size: 0.83rem; background: #fff; margin-bottom: 8px;"></textarea>
 
             <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
-                <button type="button" class="btn btn-outline btn-mini" onclick="copiarTextoCobranca()">📋 Copiar Texto</button>
-                <button type="button" class="btn btn-success btn-mini" onclick="enviarCobrancaWhatsApp()">💬 Abrir no WhatsApp</button>
-                <button type="button" class="btn btn-mini" style="background: #334155;" onclick="enviarCobrancaEmail()">✉️ Abrir E-mail</button>
+                <button type="button" class="btn btn-outline btn-mini" onclick="copiarTextoCobranca()"> Copiar Texto</button>
+                <button type="button" class="btn btn-success btn-mini" onclick="enviarCobrancaWhatsApp()"> Abrir no WhatsApp</button>
+                <button type="button" class="btn btn-mini" style="background: #334155;" onclick="enviarCobrancaEmail()"> Abrir E-mail</button>
             </div>
         </div>
 
@@ -1434,7 +1443,7 @@ th, td { border-bottom-color: #e8edf3; }
 
         <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
             <button type="button" class="btn-outline" onclick="closeModalCobranca()">Cancelar</button>
-            <button type="button" class="btn-success" onclick="saveCobranca()">💾 Salvar Cobrança no Histórico</button>
+            <button type="button" class="btn-success" onclick="saveCobranca()"> Salvar Cobrança no Histórico</button>
         </div>
     </div>
 </div>
@@ -1442,7 +1451,7 @@ th, td { border-bottom-color: #e8edf3; }
 <!-- Modal Registrar / Editar Entrega Parcial -->
 <div id="modalParcial" class="modal">
     <div class="modal-content">
-        <h3 id="modalParcialTitle">📦 Registrar Entrega Parcial</h3>
+        <h3 id="modalParcialTitle"> Registrar Entrega Parcial</h3>
         <br>
         <input type="hidden" id="modalAfId">
         <input type="hidden" id="modalParcialIndex" value="-1">
@@ -1692,7 +1701,7 @@ restaurarSessaoAFs();
         };
         await _supabase.from('configuracoes').update(payload).eq('id', 1);
         registrarLog("Atualizou as Configurações Gerais do Sistema");
-        alert("✅ Configurações salvas!");
+        alert(" Configurações salvas!");
         closeModalConfig();
         fetchConfig();
     });
@@ -1785,7 +1794,7 @@ restaurarSessaoAFs();
                 const arrEmails = f.email.split(/[,;]+/).map(e => e.trim()).filter(Boolean);
                 if (arrEmails.length > 0) {
                     emailsHtml = arrEmails.map(mail => 
-                        `<div>✉️ <a href="mailto:${escapeHtml(mail)}" style="color:#2563eb; text-decoration:underline;">${escapeHtml(mail)}</a></div>`
+                        `<div> <a href="mailto:${escapeHtml(mail)}" style="color:#2563eb; text-decoration:underline;">${escapeHtml(mail)}</a></div>`
                     ).join('');
                 }
             }
@@ -1799,15 +1808,15 @@ restaurarSessaoAFs();
                     <td>${escapeHtml(f.contato_nome || '-')}</td>
                     <td>
                         ${f.telefone ? `
-                            <div>📞 <a href="tel:${limpoTel}" style="color:var(--primary); text-decoration:none; font-weight:600;">${escapeHtml(f.telefone)}</a></div>
-                            ${linkWhats ? `<div>💬 <a href="${linkWhats}" target="_blank" style="color:#16a34a; font-weight:700; text-decoration:none;">WhatsApp</a></div>` : ''}
+                            <div> <a href="tel:${limpoTel}" style="color:var(--primary); text-decoration:none; font-weight:600;">${escapeHtml(f.telefone)}</a></div>
+                            ${linkWhats ? `<div> <a href="${linkWhats}" target="_blank" style="color:#16a34a; font-weight:700; text-decoration:none;">WhatsApp</a></div>` : ''}
                         ` : ''}
                         ${emailsHtml !== '-' ? emailsHtml : (f.telefone ? '' : '-')}
                     </td>
                     <td><small>${escapeHtml(f.observacoes || '-')}</small></td>
                     <td style="white-space:nowrap;">
-                        <button type="button" class="btn btn-edit btn-mini" title="Editar Contato" onclick="editFornecedor(${f.id})">✏️</button>
-                        <button type="button" class="btn-delete btn-mini" title="Excluir Contato" onclick="deleteFornecedor(${f.id})">🗑️</button>
+                        <button type="button" class="btn btn-edit btn-mini" title="Editar Contato" onclick="editFornecedor(${f.id})"></button>
+                        <button type="button" class="btn-delete btn-mini" title="Excluir Contato" onclick="deleteFornecedor(${f.id})"></button>
                     </td>
                 </tr>
             `;
@@ -1856,7 +1865,7 @@ restaurarSessaoAFs();
         }
 
         if (res.error) {
-            alert("❌ Erro ao salvar fornecedor: " + res.error.message);
+            alert(" Erro ao salvar fornecedor: " + res.error.message);
         } else {
             registrarLog((editId ? "Atualizou" : "Cadastrou") + ` fornecedor: ${payload.razao_social}`);
             resetFornForm();
@@ -1942,7 +1951,7 @@ restaurarSessaoAFs();
         const { error } = await _supabase.from('afs').update(payload).eq('id', id);
 
         if (error) {
-            alert("❌ Erro ao salvar sanção: " + error.message);
+            alert(" Erro ao salvar sanção: " + error.message);
             return;
         }
 
@@ -2001,7 +2010,7 @@ restaurarSessaoAFs();
             .upload(fileName, file, { upsert: true });
 
         if (uploadError) {
-            alert('❌ Erro ao enviar PDF: ' + uploadError.message);
+            alert(' Erro ao enviar PDF: ' + uploadError.message);
             btn.disabled = false;
             btn.innerText = 'Salvar PDF';
             return;
@@ -2022,10 +2031,10 @@ restaurarSessaoAFs();
         btn.innerText = 'Salvar PDF';
 
         if (dbError) {
-            alert('❌ Erro ao salvar anexo no banco: ' + dbError.message);
+            alert(' Erro ao salvar anexo no banco: ' + dbError.message);
         } else {
             registrarLog(`Anexou notificação em PDF na AF: ${af ? (af.numaf || af.numAf) : id}`, af ? (af.numaf || af.numAf) : '-');
-            alert('✅ Notificação em PDF anexada com sucesso!');
+            alert(' Notificação em PDF anexada com sucesso!');
             closeModalAnexo();
             fetchAfs();
         }
@@ -2063,7 +2072,7 @@ restaurarSessaoAFs();
         const tbody = document.getElementById('setoresTableBody');
         tbody.innerHTML = '';
         setores.forEach(s => {
-            tbody.innerHTML += `<tr><td><b>${s.nome}</b></td><td><span style="display:inline-block; width:20px; height:20px; background:${s.cor}; border-radius:4px; vertical-align:middle;"></span> <code>${s.cor}</code></td><td><button class="btn btn-edit" onclick="editSetor(${s.id}, '${s.nome}', '${s.cor}')">✏️ Editar</button> <button class="btn-delete" onclick="deleteSetor(${s.id})">Excluir</button></td></tr>`;
+            tbody.innerHTML += `<tr><td><b>${s.nome}</b></td><td><span style="display:inline-block; width:20px; height:20px; background:${s.cor}; border-radius:4px; vertical-align:middle;"></span> <code>${s.cor}</code></td><td><button class="btn btn-edit" onclick="editSetor(${s.id}, '${s.nome}', '${s.cor}')"> Editar</button> <button class="btn-delete" onclick="deleteSetor(${s.id})">Excluir</button></td></tr>`;
         });
     }
 
@@ -2302,7 +2311,7 @@ restaurarSessaoAFs();
         }
 
         if (result.error) {
-            alert("❌ Erro ao salvar AF:\n\n" + result.error.message);
+            alert(" Erro ao salvar AF:\n\n" + result.error.message);
             return;
         }
 
@@ -2337,7 +2346,7 @@ restaurarSessaoAFs();
         document.getElementById('observacoes').value = af.observacoes || '';
         document.getElementById('produtosText').value = af.produtos || '';
 
-        document.getElementById('formTitle').innerText = '✏️ Editar Autorização de Fornecimento';
+        document.getElementById('formTitle').innerText = ' Editar Autorização de Fornecimento';
         document.getElementById('btnSubmitForm').innerText = 'Atualizar AF';
         document.getElementById('btnCancelEdit').style.display = 'inline-flex';
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2384,7 +2393,7 @@ restaurarSessaoAFs();
         document.getElementById('modalParcialIndex').value = indexParcial;
         const af = afs.find(item => Number(item.id) === Number(id));
         const existente = indexParcial >= 0 && af && af.parciais && af.parciais[indexParcial];
-        document.getElementById('modalParcialTitle').innerText = existente ? '✏️ Editar Entrega Parcial' : '📦 Registrar Entrega Parcial';
+        document.getElementById('modalParcialTitle').innerText = existente ? ' Editar Entrega Parcial' : ' Registrar Entrega Parcial';
         document.getElementById('parcialNf').value = existente ? (existente.nf || '') : '';
         document.getElementById('parcialValor').value = existente ? (existente.valor || '') : '';
         document.getElementById('parcialData').value = existente ? (existente.data || new Date().toISOString().split('T')[0]) : new Date().toISOString().split('T')[0];
@@ -2549,7 +2558,7 @@ restaurarSessaoAFs();
             .eq('id', idNum);
 
         if (error) {
-            alert("❌ Erro ao atualizar status no banco: " + error.message);
+            alert(" Erro ao atualizar status no banco: " + error.message);
             console.error("Erro no update de status:", error);
         } else {
             if (af) {
@@ -2628,11 +2637,11 @@ restaurarSessaoAFs();
         const box = document.getElementById('priorityList');
         if (box) {
             box.innerHTML = unique.slice(0,8).map(x=>`<div class="priority-item" onclick="focusAf(${x.id})"><div class="priority-main"><div class="priority-title">${escapeHtml(x.title)}</div><div class="priority-meta">${escapeHtml(x.meta)}</div></div><span class="priority-tag tag-${x.level}">${escapeHtml(x.tag)}</span></div>`).join('');
-            if(!box.innerHTML) box.innerHTML='<div class="empty-state">✅ Nenhuma prioridade crítica agora.</div>';
+            if(!box.innerHTML) box.innerHTML='<div class="empty-state"> Nenhuma prioridade crítica agora.</div>';
         }
         const suppliers=new Set(afs.map(a=>String(a.fornecedor||'').trim()).filter(Boolean));
         const setoresAtivos=new Set(afs.map(a=>String(a.setor||'').trim()).filter(Boolean));
-        document.getElementById('dataHealth').innerHTML=`<span class="health-pill">📦 ${afs.length} AFs</span><span class="health-pill">🏢 ${suppliers.size} fornecedores</span><span class="health-pill">🎨 ${setoresAtivos.size} setores usados</span><span class="health-pill">📎 ${afs.filter(a=>(a.produtos||'').trim()).length} com itens descritos</span>`;
+        document.getElementById('dataHealth').innerHTML=`<span class="health-pill"> ${afs.length} AFs</span><span class="health-pill"> ${suppliers.size} fornecedores</span><span class="health-pill"> ${setoresAtivos.size} setores usados</span><span class="health-pill"> ${afs.filter(a=>(a.produtos||'').trim()).length} com itens descritos</span>`;
         const totalAlerts=atrasadas+hoje+parciais+sancoes;
         const badge=document.getElementById('notifBadge'); badge.textContent=totalAlerts; badge.style.display=totalAlerts?'inline-flex':'none';
         renderNotifications();
@@ -2648,7 +2657,7 @@ restaurarSessaoAFs();
             if(['Notificado','Advertido','Multado'].includes(s)) items.push({kind:'danger',title:`${af.numaf||af.numAf}: ${s}`,meta:af.fornecedor||'-',id:af.id});
             const v=af.vigenciaata||af.vigenciaAta; const vd=daysFromToday(v); if(vd!==null && vd>=0 && vd<=30) items.push({kind:'warning',title:`${af.numaf||af.numAf}: vigência próxima`,meta:`vence em ${vd} dia(s)`,id:af.id});
         });
-        list.innerHTML=items.slice(0,20).map(i=>`<div class="notification-item" onclick="focusAf(${i.id});closeNotifications()"><div class="notif-title">${i.kind==='danger'?'🔴':'🟡'} ${escapeHtml(i.title)}</div><div class="notif-meta">${escapeHtml(i.meta)}</div></div>`).join('') || '<div class="empty-state">Nenhum alerta no momento.</div>';
+        list.innerHTML=items.slice(0,20).map(i=>`<div class="notification-item" onclick="focusAf(${i.id});closeNotifications()"><div class="notif-title">${i.kind==='danger'?'':''} ${escapeHtml(i.title)}</div><div class="notif-meta">${escapeHtml(i.meta)}</div></div>`).join('') || '<div class="empty-state">Nenhum alerta no momento.</div>';
     }
 
     function focusAf(id){
@@ -2787,11 +2796,11 @@ restaurarSessaoAFs();
 
                 if (currentStatus !== 'Entregue' && currentStatus !== 'Saldo Cancelado') {
                     if (diffDias < 0) {
-                        prazoBadgeHtml = `<br><span class="badge-prazo badge-atrasado">🔴 Atrasado há ${Math.abs(diffDias)}d</span>`;
+                        prazoBadgeHtml = `<br><span class="badge-prazo badge-atrasado"> Atrasado há ${Math.abs(diffDias)}d</span>`;
                     } else if (diffDias === 0) {
-                        prazoBadgeHtml = `<br><span class="badge-prazo badge-hoje">🟡 Vence Hoje!</span>`;
+                        prazoBadgeHtml = `<br><span class="badge-prazo badge-hoje"> Vence Hoje!</span>`;
                     } else {
-                        prazoBadgeHtml = `<br><span class="badge-prazo badge-ok">🟢 +${diffDias}d restantes</span>`;
+                        prazoBadgeHtml = `<br><span class="badge-prazo badge-ok"> +${diffDias}d restantes</span>`;
                     }
                 }
             }
@@ -2807,8 +2816,8 @@ restaurarSessaoAFs();
                     <div class="item-parcial-row">
                         <span>• <b>${p.nf}</b>: R$ ${p.valor.toFixed(2)}</span>
                         <span class="no-print" style="display:inline-flex; gap:2px;">
-                            <button class="btn btn-edit btn-mini" title="Editar Parcial" onclick="openModalParcial(${af.id}, ${idx})">✏️</button>
-                            <button class="btn-delete btn-mini" title="Excluir Parcial" onclick="deleteParcial(${af.id}, ${idx})">🗑️</button>
+                            <button class="btn btn-edit btn-mini" title="Editar Parcial" onclick="openModalParcial(${af.id}, ${idx})"></button>
+                            <button class="btn-delete btn-mini" title="Excluir Parcial" onclick="deleteParcial(${af.id}, ${idx})"></button>
                         </span>
                     </div>
                 `).join('');
@@ -2826,17 +2835,17 @@ restaurarSessaoAFs();
                 </td>
                 <td>
                     ${formatDate(af.vigenciaata || af.vigenciaAta)}
-                    ${vigenciaVencida ? '<br><span class="badge-vigencia-vencida">🔴 VIGÊNCIA VENCIDA</span>' : ''}
+                    ${vigenciaVencida ? '<br><span class="badge-vigencia-vencida"> VIGÊNCIA VENCIDA</span>' : ''}
                 </td>
                 <td>${formatDate(dtPrazoStr)}${prazoBadgeHtml}</td>
                 <td>
-                    <button class="btn btn-parcial no-print" onclick="openModalParcial(${af.id}, -1)">📦 + Reg. Parcial</button>
-                    ${valPendente > 0 ? `<button class="btn btn-cancelar no-print" style="margin-top:2px;" onclick="openModalCancelarSaldo(${af.id})">🚫 Canc. Saldo</button>` : ''}
+                    <button class="btn btn-parcial no-print" onclick="openModalParcial(${af.id}, -1)"> + Reg. Parcial</button>
+                    ${valPendente > 0 ? `<button class="btn btn-cancelar no-print" style="margin-top:2px;" onclick="openModalCancelarSaldo(${af.id})"> Canc. Saldo</button>` : ''}
                     ${parciaisHtml ? `<div class="history-list">${parciaisHtml}</div>` : ''}
                     ${af.mot_cancelamento_saldo ? `<div style="font-size:0.75rem; color:#ef4444; margin-top:2px;"><b>Cancelado:</b> ${af.mot_cancelamento_saldo}</div>` : ''}
                 </td>
                 <td>
-                    <button class="btn btn-cobranca no-print" onclick="openModalCobranca(${af.id})">📞 Cobrar (${af.cobrancas ? af.cobrancas.length : 0})</button>
+                    <button class="btn btn-cobranca no-print" onclick="openModalCobranca(${af.id})"> Cobrar (${af.cobrancas ? af.cobrancas.length : 0})</button>
                     ${cobrancasHtml ? `<div class="history-list">${cobrancasHtml}</div>` : ''}
                     ${af.observacoes ? `<div style="font-size:0.75rem; color:#475569; margin-top:4px;"><b>Obs:</b> ${escapeHtml(af.observacoes)}</div>` : ''}
                 </td>
@@ -2854,11 +2863,11 @@ restaurarSessaoAFs();
                     ${af.obs_sancao ? `<div style="font-size:0.75rem; color:#dc2626; margin-top:4px;"><b>Obs Sanção:</b> ${escapeHtml(af.obs_sancao)}</div>` : ''}
                 </td>
                 <td class="actions-cell no-print">
-                    <button type="button" class="btn btn-edit" onclick="editAf(${af.id})">✏️ Editar</button>
+                    <button type="button" class="btn btn-edit" onclick="editAf(${af.id})"> Editar</button>
                     ${af.anexo_notificacao 
-                        ? `<a href="${af.anexo_notificacao}" target="_blank" class="btn btn-mini" style="background:#16a34a; text-decoration:none;">📄 Ver PDF</a>
-                           <button type="button" class="btn btn-oficio btn-mini" onclick="openModalAnexoNotificacao(${af.id})">📎 Trocar PDF</button>` 
-                        : `<button type="button" class="btn btn-oficio" onclick="openModalAnexoNotificacao(${af.id})">📎 Anexar PDF</button>`
+                        ? `<a href="${af.anexo_notificacao}" target="_blank" class="btn btn-mini" style="background:#16a34a; text-decoration:none;"> Ver PDF</a>
+                           <button type="button" class="btn btn-oficio btn-mini" onclick="openModalAnexoNotificacao(${af.id})"> Trocar PDF</button>` 
+                        : `<button type="button" class="btn btn-oficio" onclick="openModalAnexoNotificacao(${af.id})"> Anexar PDF</button>`
                     }
                     <button type="button" class="btn-delete" onclick="deleteAf(${af.id})">Excluir</button>
                 </td>
@@ -2916,7 +2925,7 @@ restaurarSessaoAFs();
             if (newRows.length > 0) {
                 await _supabase.from('afs').insert(newRows);
                 registrarLog(`Importou ${newRows.length} AFs via Excel`);
-                alert(`✅ ${newRows.length} registros importados!`);
+                alert(` ${newRows.length} registros importados!`);
                 fetchAfs();
             }
         };
@@ -2958,13 +2967,13 @@ restaurarSessaoAFs();
         const btn = document.getElementById('btn-importar-pdf-af');
         const textoOriginalBtn = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '⏳ Lendo PDF com IA...';
+        btn.innerHTML = ' Lendo PDF com IA...';
 
         try {
             const textoPdf = await extrairTextoDoPDF(file);
 
             if (!textoPdf.trim()) {
-                alert('⚠️ Não foi possível extrair texto deste PDF (ele parece ser uma imagem escaneada sem camada de texto).');
+                alert(' Não foi possível extrair texto deste PDF (ele parece ser uma imagem escaneada sem camada de texto).');
                 return;
             }
 
@@ -3034,7 +3043,7 @@ ${textoPdf.substring(0, 15000)}
             registrarLog(`Importou dados do PDF (${file.name}) via IA`, dados.numaf || '-');
 
             alert(
-                `✅ PDF lido com sucesso!\n\n` +
+                ` PDF lido com sucesso!\n\n` +
                 `• AF: ${dados.numaf || 'Não identificada'}\n` +
                 `• Fornecedor: ${dados.fornecedor || 'Não identificado'}${!fornExiste && dados.fornecedor ? ' (Novo na agenda)' : ''}\n` +
                 `• Valor: R$ ${Number(dados.valortotal || 0).toFixed(2)}\n\n` +
@@ -3043,7 +3052,7 @@ ${textoPdf.substring(0, 15000)}
 
         } catch (erro) {
             console.error('Erro ao ler PDF com IA:', erro);
-            alert('❌ Não foi possível interpretar o PDF: ' + erro.message);
+            alert(' Não foi possível interpretar o PDF: ' + erro.message);
         } finally {
             btn.disabled = false;
             btn.innerHTML = textoOriginalBtn;
@@ -3074,7 +3083,7 @@ ${textoPdf.substring(0, 15000)}
             return;
         }
 
-        elTexto.innerText = "✨ Gerando inspiração com IA...";
+        elTexto.innerText = " Gerando inspiração com IA...";
         elAutor.innerText = "";
 
         try {
@@ -3111,7 +3120,7 @@ ${textoPdf.substring(0, 15000)}
         const afsAbertas = afs.filter(af => !isClosed(af));
 
         if (afsAbertas.length === 0) {
-            box.innerHTML = '✅ <strong>Tudo em dia!</strong> Nenhuma AF pendente ou em atraso encontrada no momento.';
+            box.innerHTML = ' <strong>Tudo em dia!</strong> Nenhuma AF pendente ou em atraso encontrada no momento.';
             return;
         }
 
@@ -3127,9 +3136,9 @@ ${textoPdf.substring(0, 15000)}
 
         if (btn) {
             btn.disabled = true;
-            btn.innerText = '⏳ Analisando...';
+            btn.innerText = ' Analisando...';
         }
-        box.innerHTML = '✨ <em>A IA está analisando prazos, cobranças e saldos pendentes para montar as prioridades de hoje...</em>';
+        box.innerHTML = ' <em>A IA está analisando prazos, cobranças e saldos pendentes para montar as prioridades de hoje...</em>';
 
         try {
             const resumoAfs = afsAbertas
@@ -3156,7 +3165,7 @@ Analise os dados abaixo das Autorizações de Fornecimento (AFs) em aberto hoje 
 
 Regras de formatação:
 - Retorne APENAS HTML limpo usando uma lista <ul style="padding-left: 18px; display: flex; flex-direction: column; gap: 6px;"> com 3 a 4 itens <li> (sem blocos \`\`\`html, sem título repetido).
-- Use emojis no início de cada item (🔴 para atrasos críticos/sanções, 🟡 para vencimentos hoje ou próximos 3 dias, 📦 para entregas parciais paradas ou atas vencendo, 💡 para recomendação prática de ação).
+- Use linguagem objetiva e profissional, sem emojis, para classificar atrasos críticos, vencimentos próximos, entregas parciais e recomendações práticas.
 - Cite números reais de AF, nomes dos fornecedores e valores quando relevante.
 - Seja conciso: máximo de 2 linhas por item.
 
@@ -3184,15 +3193,15 @@ ${JSON.stringify(resumoAfs)}
             const vencemHoje = afsAbertas.filter(a => daysFromToday(a.prazoentrega || a.prazoEntrega) === 0);
             box.innerHTML = `
                 <ul style="padding-left: 18px;">
-                    <li>🔴 <strong>${atrasadas.length} AF(s) em atraso</strong> precisam de cobrança ou notificação imediata.</li>
-                    <li>🟡 <strong>${vencemHoje.length} AF(s)</strong> têm prazo de entrega vencendo hoje.</li>
-                    <li>📦 Total de <strong>${afsAbertas.length} AF(s) ativas</strong> em acompanhamento no painel.</li>
+                    <li> <strong>${atrasadas.length} AF(s) em atraso</strong> precisam de cobrança ou notificação imediata.</li>
+                    <li> <strong>${vencemHoje.length} AF(s)</strong> têm prazo de entrega vencendo hoje.</li>
+                    <li> Total de <strong>${afsAbertas.length} AF(s) ativas</strong> em acompanhamento no painel.</li>
                 </ul>
             `;
         } finally {
             if (btn) {
                 btn.disabled = false;
-                btn.innerText = '🔄 Atualizar';
+                btn.innerText = ' Atualizar';
          }
      }
  }
@@ -3224,8 +3233,8 @@ ${JSON.stringify(resumoAfs)}
         const tom = document.getElementById('cobrancaTom').value;
 
         btn.disabled = true;
-        btn.innerText = '⏳ Redigindo...';
-        txtArea.value = '✨ A IA está redigindo a mensagem oficial com os dados da AF...';
+        btn.innerText = ' Redigindo...';
+        txtArea.value = ' A IA está redigindo a mensagem oficial com os dados da AF...';
 
         try {
             const diasPrazo = daysFromToday(af.prazoentrega || af.prazoEntrega);
@@ -3274,10 +3283,10 @@ Regras:
             }
         } catch (erro) {
             txtArea.value = '';
-            alert('❌ Erro ao gerar texto de cobrança: ' + erro.message);
+            alert(' Erro ao gerar texto de cobrança: ' + erro.message);
         } finally {
             btn.disabled = false;
-            btn.innerText = '✨ Gerar Texto';
+            btn.innerText = ' Gerar Texto';
         }
     }
 
@@ -3288,7 +3297,7 @@ Regras:
             return;
         }
         navigator.clipboard.writeText(texto).then(() => {
-            alert('✅ Mensagem copiada! Agora é só colar no WhatsApp ou E-mail.');
+            alert(' Mensagem copiada! Agora é só colar no WhatsApp ou E-mail.');
         });
     }
 
@@ -3306,7 +3315,7 @@ Regras:
         const af = afs.find(item => item.id === id);
         const texto = document.getElementById('textoCobrancaGerado').value.trim();
         if (!texto) {
-            alert('Clique em "✨ Gerar Texto" antes de abrir o WhatsApp.');
+            alert('Clique em " Gerar Texto" antes de abrir o WhatsApp.');
             return;
         }
 
@@ -3325,7 +3334,7 @@ Regras:
         const af = afs.find(item => item.id === id);
         const texto = document.getElementById('textoCobrancaGerado').value.trim();
         if (!texto) {
-            alert('Clique em "✨ Gerar Texto" antes de abrir o e-mail.');
+            alert('Clique em " Gerar Texto" antes de abrir o e-mail.');
             return;
         }
 
@@ -3350,9 +3359,9 @@ Regras:
         }
 
         btn.disabled = true;
-        btn.innerText = '⏳ Consultando...';
+        btn.innerText = ' Consultando...';
         box.style.display = 'block';
-        box.innerHTML = '✨ <em>Consultando a base de AFs e cruzando prazos, fornecedores e itens...</em>';
+        box.innerHTML = ' <em>Consultando a base de AFs e cruzando prazos, fornecedores e itens...</em>';
 
         try {
             // Envia um resumo leve de todas as AFs (até 80 registros) para a IA responder com precisão
@@ -3392,10 +3401,10 @@ ${JSON.stringify(baseCompacta)}
             box.innerHTML = htmlLimpo;
             if (btnLimpar) btnLimpar.style.display = 'inline-flex';
         } catch (erro) {
-            box.innerHTML = `<span style="color:#dc2626;">❌ Erro ao consultar IA: ${escapeHtml(erro.message)}</span>`;
+            box.innerHTML = `<span style="color:#dc2626;"> Erro ao consultar IA: ${escapeHtml(erro.message)}</span>`;
         } finally {
             btn.disabled = false;
-            btn.innerText = '✨ Perguntar à IA';
+            btn.innerText = ' Perguntar à IA';
         }
     }
 
