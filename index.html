@@ -200,6 +200,8 @@
         .nav-btn:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
         .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35); }
         .nav-icon { font-size: 1.05rem; flex-shrink: 0; width: 22px; text-align: center; }
+        .nav-icon { display: inline-flex; align-items: center; justify-content: center; }
+        .nav-icon svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 
         .sidebar-footer {
             margin-top: auto;
@@ -797,13 +799,13 @@ th, td { border-bottom-color: #e8edf3; }
                 <span>▾</span>
             </button>
             <div id="tree-execucao" class="tree-items">
-                <button type="button" id="btn-mod-dashboard" class="nav-btn active" onclick="abrirModulo('dashboard')"><span class="nav-icon">▦</span><span class="hide-collapsed">Visão Geral</span></button>
+                <button type="button" id="btn-mod-dashboard" class="nav-btn active" onclick="abrirModulo('dashboard')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg></span><span class="hide-collapsed">Visão Geral</span></button>
                 <button type="button" id="btn-mod-compras" class="nav-btn" onclick="abrirModulo('compras')">
-                    <span class="nav-icon"></span>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4.5h-2A1.5 1.5 0 0 0 4.5 6v13A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 18 4.5h-2"/><rect x="8" y="3" width="8" height="4" rx="1.2"/><path d="M8 11h8M8 15h8"/></svg></span>
                     <span class="hide-collapsed">Compras & Pedidos</span>
                 </button>
                 <button type="button" id="btn-mod-afs" class="nav-btn" onclick="abrirModulo('afs')">
-                    <span class="nav-icon"></span>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.5h7l5 5V20a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5V9h5M8.5 13h7M8.5 17h5"/></svg></span>
                     <span class="hide-collapsed">Controle de AFs</span>
                 </button>
             </div>
@@ -817,15 +819,15 @@ th, td { border-bottom-color: #e8edf3; }
             </button>
             <div id="tree-futuro" class="tree-items">
                 <button type="button" id="btn-mod-historico" class="nav-btn" onclick="abrirModulo('historico')">
-                    <span class="nav-icon"></span>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span>
                     <span class="hide-collapsed">Histórico de Movimentações</span>
                 </button>
                 <button type="button" id="btn-mod-relatorios" class="nav-btn" onclick="abrirModulo('relatorios')">
-                    <span class="nav-icon"></span>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20.5h16"/><rect x="5.5" y="11" width="3.5" height="7.5" rx=".8"/><rect x="10.5" y="7" width="3.5" height="11.5" rx=".8"/><rect x="15.5" y="3.5" width="3.5" height="15" rx=".8"/></svg></span>
                     <span class="hide-collapsed">Relatórios Gerenciais</span>
                 </button>
                 <button type="button" id="btn-mod-personalizacao" class="nav-btn" onclick="abrirModulo('personalizacao')">
-                    <span class="nav-icon"></span>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg></span>
                     <span class="hide-collapsed">Minha personalização</span>
                 </button>
             </div>
