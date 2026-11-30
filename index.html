@@ -2068,7 +2068,10 @@ function abrirModulo(modulo) {
         document.getElementById('aePdfNome').textContent = '';
         document.getElementById('inputPdfAE').value = '';
         aePdfArquivo = null;
-        
+        const btnSalvar = document.getElementById('btnSalvarAE');
+        if (btnSalvar) btnSalvar.textContent = '💾 Salvar AE';
+        const btnPdf = document.getElementById('btnPdfAE');
+        if (btnPdf) btnPdf.textContent = '📄 Importar PDF da AE';
         atualizarTotalAE();
     }
     async function lerPdfAE(event) {
@@ -2151,15 +2154,39 @@ ${texto.slice(0,24000)}`;
                 pdf_nome: aePdfArquivo ? aePdfArquivo.name : null,
                 pdf_storage_path: pdfPath,
             };
-            const { data: cabecalho, error: erroCabecalho } = await _supabase.from('ae_solicitacoes').insert([payload]).select().single();
-            if (erroCabecalho) throw erroCabecalho;
-            const itensPayload = itens.map((item, i) => ({ ...item, ae_id: cabecalho.id, ordem: i + 1 }));
-            const { error: erroItens } = await _supabase.from('ae_itens').insert(itensPayload);
-            if (erroItens) {
-                await _supabase.from('ae_solicitacoes').delete().eq('id', cabecalho.id);
-                throw erroItens;
+            const editId = document.getElementById('aeEditId').value;
+            if (editId) {
+                const dadosAtualizacao = {
+                    numero_ae: numero,
+                    fornecedor,
+                    data_emissao: payload.data_emissao,
+                    vigencia_ata: payload.vigencia_ata,
+                    valor_total: payload.valor_total
+                };
+                if (aePdfArquivo) {
+                    dadosAtualizacao.origem_cadastro = 'pdf';
+                    dadosAtualizacao.pdf_nome = aePdfArquivo.name;
+                    dadosAtualizacao.pdf_storage_path = pdfPath;
+                }
+                const { error: erroAtualizar } = await _supabase.from('ae_solicitacoes').update(dadosAtualizacao).eq('id', editId);
+                if (erroAtualizar) throw erroAtualizar;
+                const { error: erroExcluirItens } = await _supabase.from('ae_itens').delete().eq('ae_id', editId);
+                if (erroExcluirItens) throw erroExcluirItens;
+                const itensPayload = itens.map((item, i) => ({ ...item, ae_id: Number(editId), ordem: i + 1 }));
+                const { error: erroInserirItens } = await _supabase.from('ae_itens').insert(itensPayload);
+                if (erroInserirItens) throw erroInserirItens;
+                alert('AE atualizada com sucesso!');
+            } else {
+                const { data: cabecalho, error: erroCabecalho } = await _supabase.from('ae_solicitacoes').insert([payload]).select().single();
+                if (erroCabecalho) throw erroCabecalho;
+                const itensPayload = itens.map((item, i) => ({ ...item, ae_id: cabecalho.id, ordem: i + 1 }));
+                const { error: erroItens } = await _supabase.from('ae_itens').insert(itensPayload);
+                if (erroItens) {
+                    await _supabase.from('ae_solicitacoes').delete().eq('id', cabecalho.id);
+                    throw erroItens;
+                }
+                alert('AE cadastrada com sucesso!');
             }
-            alert('AE cadastrada com sucesso!');
             limparFormAE();
             await carregarAEs();
         } catch (err) {
@@ -2214,8 +2241,26 @@ ${texto.slice(0,24000)}`;
             <td>${aeItensResumo(a.id)}</td>
             <td style="white-space:nowrap">${moedaAE(a.valor_total)}</td>
             <td>${escapeHtml(a.status)}</td>
-            <td>${a.pdf_storage_path ? '<button type="button" class="btn btn-outline btn-sm" onclick="abrirPdfAE(' + a.id + ')">📎 PDF</button>' : '—'}</td>
+            <td style="white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="editarAE(${a.id})">✏️ Editar</button>
+                ${a.pdf_storage_path ? '<button type="button" class="btn btn-outline btn-sm" onclick="abrirPdfAE(' + a.id + ')">📎 PDF</button>' : ''}
+            </td>
         </tr>`).join('');
+    }
+    function editarAE(id) {
+        const ae = aeList.find(a => Number(a.id) === Number(id));
+        if (!ae) { alert('Não foi possível localizar esta AE.'); return; }
+        document.getElementById('aeEditId').value = ae.id;
+        document.getElementById('aeNumero').value = ae.numero_ae || '';
+        document.getElementById('aeFornecedor').value = ae.fornecedor || '';
+        document.getElementById('aeDataEmissao').value = ae.data_emissao || '';
+        document.getElementById('aeVigenciaAta').value = ae.vigencia_ata || '';
+        document.getElementById('aeItensBody').innerHTML = '';
+        (ae.itens || []).forEach(item => adicionarItemAE(item));
+        if (!(ae.itens || []).length) adicionarItemAE();
+        document.getElementById('aePdfNome').textContent = ae.pdf_nome ? 'PDF atual: ' + ae.pdf_nome + ' (selecione outro apenas para substituir)' : 'Nenhum PDF anexado';
+        document.getElementById('btnSalvarAE').textContent = '💾 Salvar alterações';
+        document.getElementById('formAE').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     async function registrarEmpenhoAE(id) {
         const ae = aeList.find(a => Number(a.id) === Number(id));
