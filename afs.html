@@ -2231,11 +2231,21 @@ restaurarSessaoAFs();
         e.preventDefault();
         const editId = document.getElementById('editAfId').value;
         const valTotalInput = document.getElementById('valorTotal').value;
+        const selectAE = document.getElementById('aeVinculada');
+        const valorAESelecionada = String(selectAE.value || '').trim();
+        const aeSelecionada = valorAESelecionada ? Number(valorAESelecionada) : null;
+
+        // Não permite perder silenciosamente o vínculo escolhido no formulário.
+        if (valorAESelecionada && (!Number.isSafeInteger(aeSelecionada) || aeSelecionada <= 0 ||
+            !Array.from(selectAE.options).some(op => op.value === valorAESelecionada))) {
+            alert('A AE selecionada não é válida ou não está mais disponível. Atualize a lista e selecione a AE novamente.');
+            return;
+        }
 
         const payload = {
             numaf: document.getElementById('numAf').value.trim(),
             numempenho: document.getElementById('numEmpenho').value.trim() || null,
-            ae_id: document.getElementById('aeVinculada').value ? parseInt(document.getElementById('aeVinculada').value, 10) : null,
+            ae_id: aeSelecionada,
             setor: document.getElementById('setor').value,
             fornecedor: document.getElementById('fornecedor').value.trim(),
             valortotal: valTotalInput ? parseFloat(valTotalInput) : 0,
@@ -2253,25 +2263,33 @@ restaurarSessaoAFs();
 
         let result;
         if (editId) {
-            result = await _supabase.from('afs').update(payload).eq('id', parseInt(editId));
+            result = await _supabase.from('afs').update(payload).eq('id', parseInt(editId)).select('id,ae_id').single();
         } else {
             payload.cobrancas = [];
             payload.parciais = [];
-            result = await _supabase.from('afs').insert([payload]);
+            result = await _supabase.from('afs').insert([payload]).select('id,ae_id').single();
         }
 
         if (result.error) {
             alert("❌ Erro ao salvar AF:\n\n" + result.error.message);
-        } else {
-            if (payload.ae_id) {
-                const { error: erroStatusAE } = await _supabase.from('ae_solicitacoes').update({ status: 'AF emitida' }).eq('id', payload.ae_id);
-                if (erroStatusAE) console.warn('AF salva, mas não foi possível atualizar o status da AE:', erroStatusAE.message);
-            }
-            registrarLog(editId ? `Atualizou AF: ${payload.numaf}` : `Cadastrou nova AF: ${payload.numaf}`, payload.numaf);
-            resetForm();
-            fetchAfs();
-            fetchAEsParaAF();
+            return;
         }
+
+        if (aeSelecionada && Number(result.data?.ae_id) !== aeSelecionada) {
+            alert('A AF foi salva, mas o Supabase não confirmou o vínculo com a AE selecionada. Não feche este formulário; confira as permissões/políticas da tabela afs e informe o suporte. ID da AF: ' + result.data?.id);
+            console.error('Vínculo AE/AF não persistido:', { selecionada: aeSelecionada, gravada: result.data?.ae_id, idAf: result.data?.id });
+            return;
+        }
+
+        if (payload.ae_id) {
+            const { error: erroStatusAE } = await _supabase.from('ae_solicitacoes').update({ status: 'AF emitida' }).eq('id', payload.ae_id);
+            if (erroStatusAE) console.warn('AF salva, mas não foi possível atualizar o status da AE:', erroStatusAE.message);
+        }
+        registrarLog(editId ? `Atualizou AF: ${payload.numaf}` : `Cadastrou nova AF: ${payload.numaf}`, payload.numaf);
+        alert(payload.ae_id ? 'AF salva e vínculo com a AE confirmado!' : 'AF salva sem vínculo com AE.');
+        resetForm();
+        fetchAfs();
+        fetchAEsParaAF();
     });
 
     function editAf(id) {
