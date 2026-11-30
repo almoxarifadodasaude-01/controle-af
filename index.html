@@ -2077,7 +2077,6 @@ ${texto.slice(0,24000)}`;
                 origem_cadastro: aePdfArquivo ? 'pdf' : 'manual',
                 pdf_nome: aePdfArquivo ? aePdfArquivo.name : null,
                 pdf_storage_path: pdfPath,
-                usuario_id: usuarioLogado?.id || null
             };
             const { data: cabecalho, error: erroCabecalho } = await _supabase.from('ae_solicitacoes').insert([payload]).select().single();
             if (erroCabecalho) throw erroCabecalho;
