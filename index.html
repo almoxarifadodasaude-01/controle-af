@@ -891,7 +891,7 @@ th, td { border-bottom-color: #e8edf3; }
                     <input type="hidden" id="aeEditId">
                     <div class="form-grid">
                         <div><label>Número da AE *</label><input id="aeNumero" required placeholder="Número da autorização"></div>
-                        <div><label>Fornecedor *</label><input id="aeFornecedor" required placeholder="Razão social do fornecedor"></div>
+                        <div><label>Fornecedor (sugestão da agenda) *</label><input id="aeFornecedor" list="aeFornecedoresDatalist" required placeholder="Razão social ou nome fantasia"><datalist id="aeFornecedoresDatalist"></datalist></div>
                         <div><label>Data de geração da AE *</label><input type="date" id="aeDataEmissao" required></div>
                         <div><label>Vigência da ATA/Contrato *</label><input type="date" id="aeVigenciaAta" required></div>
                     </div>
@@ -2196,9 +2196,28 @@ ${texto.slice(0,24000)}`;
             btn.disabled = false; btn.textContent = '💾 Salvar AE';
         }
     }
+    async function carregarFornecedoresAE() {
+        const lista = document.getElementById('aeFornecedoresDatalist');
+        if (!lista) return;
+        try {
+            const { data, error } = await _supabase
+                .from('fornecedores')
+                .select('razao_social,contato_nome')
+                .order('razao_social', { ascending: true });
+            if (error) throw error;
+            lista.innerHTML = (data || [])
+                .filter(f => f.razao_social)
+                .map(f => '<option value="' + escapeHtml(f.razao_social) + '">' +
+                    (f.contato_nome ? 'Contato: ' + escapeHtml(f.contato_nome) : '') + '</option>')
+                .join('');
+        } catch (error) {
+            console.warn('Não foi possível carregar a agenda de fornecedores para as AEs:', error.message);
+        }
+    }
     async function carregarAEs() {
         const tbody = document.getElementById('tabelaAEsBody');
         if (!tbody) return;
+        await carregarFornecedoresAE();
         let data;
         try {
             data = await buscarTodosRegistrosPortal('ae_solicitacoes', 'id', true);
