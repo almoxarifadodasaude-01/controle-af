@@ -2184,7 +2184,7 @@ restaurarSessaoAFs();
     async function fetchAEsParaAF() {
         const select = document.getElementById('aeVinculada');
         if (!select) return;
-        const { data, error } = await _supabase.from('ae_solicitacoes').select('id,numero_ae,fornecedor,numero_empenho,prazo_entrega,valor_total,status').order('created_at', { ascending: false });
+        const { data, error } = await _supabase.from('ae_solicitacoes').select('id,numero_ae,fornecedor,numero_empenho,prazo_entrega,vigencia_ata,valor_total,status').order('created_at', { ascending: false });
         if (error) {
             console.warn('AEs indisponíveis. Aplique a migração de integração AE/AF para habilitar o vínculo:', error.message);
             select.innerHTML = '<option value="">AEs indisponíveis — confira a migração</option>';
@@ -2206,6 +2206,7 @@ restaurarSessaoAFs();
         document.getElementById('fornecedor').value = ae.fornecedor || '';
         document.getElementById('valorTotal').value = Number(ae.valor_total || 0).toFixed(2);
         document.getElementById('prazoEntrega').value = ae.prazo_entrega || '';
+        document.getElementById('vigenciaAta').value = ae.vigencia_ata || '';
         document.getElementById('produtosText').value = (itens || []).map(item =>
             item.descricao + ' — ' + Number(item.quantidade || 0).toLocaleString('pt-BR') + ' ' + (item.unidade || 'UN') +
             ' | Unitário: R$ ' + Number(item.valor_unitario || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) +
