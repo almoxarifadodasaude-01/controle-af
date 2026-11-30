@@ -881,7 +881,7 @@ th, td { border-bottom-color: #e8edf3; }
             </div>
             <div class="card">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
-                    <div><h3 style="color:var(--text-main);font-size:1.08rem;">Nova solicitação de compra / AE</h3><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Cadastre a solicitação uma única vez, importe o PDF da AE ou informe manualmente os produtos, quantidades e valores unitários.</p></div>
+                    <div><h3 style="color:var(--text-main);font-size:1.08rem;">Nova solicitação de compra / AE</h3><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Informe os dados básicos da AE e cadastre seus itens, quantidades e valores unitários. A data de entrega e as datas relacionadas à AF serão controladas no módulo de AFs.</p></div>
                     <div>
                         <input type="file" id="inputPdfAE" accept="application/pdf" style="display:none" onchange="lerPdfAE(event)">
                         <button type="button" id="btnPdfAE" class="btn btn-outline" onclick="document.getElementById('inputPdfAE').click()">📄 Importar PDF da AE</button>
@@ -892,20 +892,14 @@ th, td { border-bottom-color: #e8edf3; }
                     <div class="form-grid">
                         <div><label>Número da AE *</label><input id="aeNumero" required placeholder="Número da autorização"></div>
                         <div><label>Fornecedor *</label><input id="aeFornecedor" required placeholder="Razão social do fornecedor"></div>
-                        <div><label>Data de emissão</label><input type="date" id="aeDataEmissao"></div>
-                        <div><label>Prazo de entrega</label><input type="date" id="aePrazoEntrega"></div>
-                        <div><label>Número do empenho</label><input id="aeNumeroEmpenho" placeholder="Preencher após Compras empenhar"></div>
-                        <div><label>Data do empenho</label><input type="date" id="aeDataEmpenho"></div>
-                        <div><label>Situação</label><select id="aeStatus"><option value="Aguardando empenho">Aguardando empenho</option><option value="Empenhada">Empenhada</option><option value="AF emitida">AF emitida</option><option value="Concluída">Concluída</option><option value="Cancelada">Cancelada</option></select></div>
-                        <div><label>Fiscal / responsável</label><input id="aeResponsavel" placeholder="Nome do responsável"></div>
+                        <div><label>Data de geração da AE *</label><input type="date" id="aeDataEmissao" required></div>
                     </div>
-                    <div style="margin:8px 0 12px;"><label>Observações</label><textarea id="aeObservacoes" rows="2" placeholder="Informações complementares"></textarea></div>
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 10px;">
                         <h4 style="color:var(--text-main);">Produtos da AE</h4>
                         <button type="button" class="btn btn-outline btn-sm" onclick="adicionarItemAE()">＋ Adicionar produto</button>
                     </div>
                     <div class="table-wrap">
-                        <table><thead><tr><th>Código</th><th>Descrição do produto *</th><th>Qtd. *</th><th>Unidade</th><th>Valor unitário</th><th>Valor total</th><th></th></tr></thead>
+                        <table><thead><tr><th>Item / Produto *</th><th>Quantidade *</th><th>Valor unitário *</th><th>Valor total</th><th></th></tr></thead>
                         <tbody id="aeItensBody"><tr><td colspan="7" style="text-align:center;color:var(--muted);">Adicione os produtos da AE.</td></tr></tbody></table>
                     </div>
                     <div style="display:flex;justify-content:flex-end;margin-top:12px;font-weight:800;color:var(--text-main);">Valor total da AE: <span id="aeValorTotalPreview" style="margin-left:8px;">R$ 0,00</span></div>
@@ -1960,10 +1954,8 @@ function abrirModulo(modulo) {
         if (tbody.querySelector('[data-vazio]')) tbody.innerHTML = '';
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><input class="ae-codigo" value="${escapeHtml(item.codigo_produto || '')}" placeholder="Código" style="min-width:90px"></td>
             <td><input class="ae-descricao" value="${escapeHtml(item.descricao || '')}" required placeholder="Nome do produto" style="min-width:210px"></td>
             <td><input class="ae-qtd" type="number" min="0.001" step="0.001" value="${Number(item.quantidade || '') || ''}" required style="min-width:85px" oninput="atualizarTotalAE()"></td>
-            <td><input class="ae-unidade" value="${escapeHtml(item.unidade || 'UN')}" style="min-width:70px"></td>
             <td><input class="ae-unitario" type="number" min="0" step="0.0001" value="${Number(item.valor_unitario || '') || ''}" style="min-width:110px" oninput="atualizarTotalAE()"></td>
             <td class="ae-total-item" style="white-space:nowrap;font-weight:700">${moedaAE(item.valor_total || (Number(item.quantidade || 0) * Number(item.valor_unitario || 0)))}</td>
             <td><button type="button" class="btn btn-danger btn-sm" title="Remover produto" onclick="this.closest('tr').remove();atualizarTotalAE()">✕</button></td>`;
@@ -1975,10 +1967,8 @@ function abrirModulo(modulo) {
             const quantidade = Number(tr.querySelector('.ae-qtd').value || 0);
             const unitario = Number(tr.querySelector('.ae-unitario').value || 0);
             return {
-                codigo_produto: tr.querySelector('.ae-codigo').value.trim() || null,
                 descricao: tr.querySelector('.ae-descricao').value.trim(),
                 quantidade,
-                unidade: tr.querySelector('.ae-unidade').value.trim().toUpperCase() || 'UN',
                 valor_unitario: unitario,
                 valor_total: Math.round(quantidade * unitario * 100) / 100
             };
@@ -2006,7 +1996,7 @@ function abrirModulo(modulo) {
         document.getElementById('aePdfNome').textContent = '';
         document.getElementById('inputPdfAE').value = '';
         aePdfArquivo = null;
-        document.getElementById('aeStatus').value = 'Aguardando empenho';
+        
         atualizarTotalAE();
     }
     async function lerPdfAE(event) {
@@ -2029,11 +2019,7 @@ function abrirModulo(modulo) {
  "numero_ae":"string",
  "fornecedor":"string",
  "data_emissao":"YYYY-MM-DD",
- "prazo_entrega":"YYYY-MM-DD",
- "valor_total":0,
- "responsavel_nome":"string",
- "observacoes":"string",
- "itens":[{"codigo_produto":"string","descricao":"string","quantidade":0,"unidade":"UN","valor_unitario":0,"valor_total":0}]
+ "itens":[{"descricao":"string","quantidade":0,"valor_unitario":0,"valor_total":0}]
 }
 Não invente valores. Se um campo não estiver no documento, use string vazia ou 0. Inclua todos os produtos, um por item.
 TEXTO DO PDF:
@@ -2045,9 +2031,6 @@ ${texto.slice(0,24000)}`;
             document.getElementById('aeNumero').value = dados.numero_ae || '';
             document.getElementById('aeFornecedor').value = dados.fornecedor || '';
             document.getElementById('aeDataEmissao').value = dataISOAE(dados.data_emissao);
-            document.getElementById('aePrazoEntrega').value = dataISOAE(dados.prazo_entrega);
-            document.getElementById('aeResponsavel').value = dados.responsavel_nome || '';
-            document.getElementById('aeObservacoes').value = dados.observacoes || '';
             document.getElementById('aeItensBody').innerHTML = '';
             (dados.itens || []).forEach(item => adicionarItemAE(item));
             if (!(dados.itens || []).length) adicionarItemAE();
@@ -2087,13 +2070,8 @@ ${texto.slice(0,24000)}`;
                 numero_ae: numero,
                 fornecedor,
                 data_emissao: document.getElementById('aeDataEmissao').value || null,
-                prazo_entrega: document.getElementById('aePrazoEntrega').value || null,
                 valor_total: itens.reduce((s,i) => s + i.valor_total, 0),
-                status: document.getElementById('aeStatus').value,
-                numero_empenho: document.getElementById('aeNumeroEmpenho').value.trim() || null,
-                data_empenho: document.getElementById('aeDataEmpenho').value || null,
-                responsavel_nome: document.getElementById('aeResponsavel').value.trim() || null,
-                observacoes: document.getElementById('aeObservacoes').value.trim() || null,
+                status: 'Aguardando empenho',
                 origem_cadastro: aePdfArquivo ? 'pdf' : 'manual',
                 pdf_nome: aePdfArquivo ? aePdfArquivo.name : null,
                 pdf_storage_path: pdfPath,
