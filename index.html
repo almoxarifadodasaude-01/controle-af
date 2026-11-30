@@ -1022,33 +1022,36 @@ th, td { border-bottom-color: #e8edf3; }
         <!-- MÓDULO 6: RELATÓRIOS GERENCIAIS -->
         <section id="view-relatorios" class="module-view">
             <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
-                    <div>
-                        <h3 style="font-size:1.08rem; color:var(--text-main);">📊 Relatórios Gerenciais de Compras</h3>
-                        <p style="font-size:.84rem; color:var(--muted); margin-top:4px;">Indicadores e relação de pedidos conforme os filtros selecionados.</p>
-                    </div>
-                    <button type="button" class="btn btn-success btn-sm" onclick="exportarRelatorioCompras()">⬇ Exportar relatório Excel</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+                    <div><h3 style="font-size:1.08rem;color:var(--text-main);">📊 Relatório Gerencial Consolidado</h3><p style="font-size:.84rem;color:var(--muted);margin-top:4px;">Visão integrada de Compras, Autorizações de Empenho (AE) e Autorizações de Fornecimento (AF).</p></div>
+                    <button type="button" class="btn btn-success btn-sm" onclick="exportarRelatorioCompras()">⬇ Exportar todas as informações (Excel)</button>
                 </div>
                 <div class="form-grid">
                     <div><label>Data inicial</label><input id="relatorioDataDe" type="date" onchange="renderizarRelatorioCompras()"></div>
                     <div><label>Data final</label><input id="relatorioDataAte" type="date" onchange="renderizarRelatorioCompras()"></div>
-                    <div><label>Setor</label><select id="relatorioSetor" onchange="renderizarRelatorioCompras()"><option value="TODOS">Todos os setores</option></select></div>
-                    <div><label>Status</label><select id="relatorioStatus" onchange="renderizarRelatorioCompras()"><option value="TODOS">Todos os status</option><option value="Aguardando AF">Aguardando AF</option><option value="Em Cotação">Em Cotação</option><option value="AF Emitida">AF Emitida</option><option value="Entrega Parcial">Entrega Parcial</option><option value="Concluído">Concluído</option><option value="Cancelado">Cancelado</option></select></div>
+                    <div><label>Setor (Compras e AFs)</label><select id="relatorioSetor" onchange="renderizarRelatorioCompras()"><option value="TODOS">Todos os setores</option></select></div>
+                    <div><label>Status dos pedidos de compra</label><select id="relatorioStatus" onchange="renderizarRelatorioCompras()"><option value="TODOS">Todos os status</option><option value="Aguardando AF">Aguardando AF</option><option value="Em Cotação">Em Cotação</option><option value="AF Emitida">AF Emitida</option><option value="Entrega Parcial">Entrega Parcial</option><option value="Concluído">Concluído</option><option value="Cancelado">Cancelado</option></select></div>
                 </div>
                 <div class="kpi-grid">
-                    <div class="kpi-card blue"><div class="kpi-label">Pedidos no período</div><div class="kpi-val" id="relKpiTotal">0</div><div class="kpi-sub">Registros filtrados</div></div>
-                    <div class="kpi-card amber"><div class="kpi-label">Em andamento</div><div class="kpi-val" id="relKpiAtivos">0</div><div class="kpi-sub">Não concluídos ou cancelados</div></div>
-                    <div class="kpi-card green"><div class="kpi-label">Concluídos</div><div class="kpi-val" id="relKpiConcluidos">0</div><div class="kpi-sub">Pedidos entregues</div></div>
-                    <div class="kpi-card purple"><div class="kpi-label">Quantidade pedida</div><div class="kpi-val" id="relKpiPedida">0</div><div class="kpi-sub">Soma das quantidades</div></div>
-                    <div class="kpi-card red"><div class="kpi-label">Saldo pendente</div><div class="kpi-val" id="relKpiSaldo">0</div><div class="kpi-sub">Quantidade ainda não recebida</div></div>
+                    <div class="kpi-card blue"><div class="kpi-label">Pedidos de compra</div><div class="kpi-val" id="relKpiTotal">0</div><div class="kpi-sub">Solicitações cadastradas</div></div>
+                    <div class="kpi-card amber"><div class="kpi-label">AEs cadastradas</div><div class="kpi-val" id="relKpiAEs">0</div><div class="kpi-sub" id="relKpiValorAEs">R$ 0,00 em AEs</div></div>
+                    <div class="kpi-card green"><div class="kpi-label">AFs cadastradas</div><div class="kpi-val" id="relKpiAFs">0</div><div class="kpi-sub" id="relKpiValorAFs">R$ 0,00 em AFs</div></div>
+                    <div class="kpi-card purple"><div class="kpi-label">AFs com entrega parcial</div><div class="kpi-val" id="relKpiParciais">0</div><div class="kpi-sub">Com recebimentos parciais</div></div>
+                    <div class="kpi-card red"><div class="kpi-label">Saldo financeiro AFs</div><div class="kpi-val" id="relKpiSaldoFinanceiro">R$ 0,00</div><div class="kpi-sub">Após parciais e cancelamentos</div></div>
                 </div>
-                <p id="relatorioStatusCarga" style="font-size:.8rem;color:var(--muted);margin:0 0 10px;">Atualizando informações...</p>
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>Pedido / Data</th><th>Setor</th><th>Descrição</th><th>Qtd. pedida</th><th>Entregue</th><th>Saldo</th><th>Status</th></tr></thead>
-                        <tbody id="tabelaRelatorioComprasBody"><tr><td colspan="7" style="text-align:center; padding:22px;">Selecione os filtros ou aguarde os dados.</td></tr></tbody>
-                    </table>
+                <p id="relatorioStatusCarga" style="font-size:.8rem;color:var(--muted);margin:0 0 14px;">Atualizando informações...</p>
+                <h3 style="font-size:1rem;margin:18px 0 10px;">🛒 Pedidos de compra</h3>
+                <div class="kpi-grid" style="margin-bottom:12px;">
+                    <div class="kpi-card amber"><div class="kpi-label">Em andamento</div><div class="kpi-val" id="relKpiAtivos">0</div></div>
+                    <div class="kpi-card green"><div class="kpi-label">Concluídos</div><div class="kpi-val" id="relKpiConcluidos">0</div></div>
+                    <div class="kpi-card purple"><div class="kpi-label">Quantidade pedida</div><div class="kpi-val" id="relKpiPedida">0</div></div>
+                    <div class="kpi-card red"><div class="kpi-label">Saldo de quantidade</div><div class="kpi-val" id="relKpiSaldo">0</div></div>
                 </div>
+                <div class="table-wrap"><table><thead><tr><th>Pedido / Data</th><th>Setor</th><th>Solicitante</th><th>Descrição</th><th>Qtd. pedida</th><th>Entregue</th><th>Saldo</th><th>AF vinculada</th><th>Status</th></tr></thead><tbody id="tabelaRelatorioComprasBody"><tr><td colspan="9" style="text-align:center;padding:22px;">Aguardando dados...</td></tr></tbody></table></div>
+                <h3 style="font-size:1rem;margin:24px 0 10px;">📄 Autorizações de Empenho (AEs)</h3>
+                <div class="table-wrap"><table><thead><tr><th>Nº AE</th><th>Data de emissão</th><th>Fornecedor</th><th>Nº empenho</th><th>Itens</th><th>Valor total</th><th>Status</th><th>Vigência</th></tr></thead><tbody id="tabelaRelatorioAEsBody"><tr><td colspan="8" style="text-align:center;padding:22px;">Aguardando dados...</td></tr></tbody></table></div>
+                <h3 style="font-size:1rem;margin:24px 0 10px;">📦 Autorizações de Fornecimento (AFs)</h3>
+                <div class="table-wrap"><table><thead><tr><th>Nº AF</th><th>Empenho</th><th>AE vinculada</th><th>Setor</th><th>Fornecedor</th><th>Produtos</th><th>Valor total</th><th>Entregas parciais</th><th>Saldo</th><th>Status</th><th>Prazo</th></tr></thead><tbody id="tabelaRelatorioAFsBody"><tr><td colspan="11" style="text-align:center;padding:22px;">Aguardando dados...</td></tr></tbody></table></div>
             </div>
         </section>
     </main>
@@ -1404,9 +1407,8 @@ function abrirModulo(modulo) {
     if (modulo === 'historico') carregarHistoricoCompras();
     if (modulo === 'relatorios') {
         const statusRelatorio = document.getElementById('relatorioStatusCarga');
-        if (statusRelatorio) statusRelatorio.textContent = 'Atualizando informações do banco de dados...';
-        // Atualiza a fonte do relatório sempre que a aba é aberta, sem depender do cache da tela.
-        carregarCompras().then(() => {
+        if (statusRelatorio) statusRelatorio.textContent = 'Atualizando Compras, AEs e AFs diretamente do banco de dados...';
+        Promise.allSettled([carregarCompras(), carregarAEs(), carregarAfsDashboard()]).then(() => {
             popularFiltroRelatorioSetores();
             renderizarRelatorioCompras();
         });
@@ -1967,59 +1969,32 @@ function abrirModulo(modulo) {
         sel.value = Array.from(sel.options).some(o => o.value === atual) ? atual : 'TODOS';
     }
 
-    function renderizarRelatorioCompras() {
-        const de = document.getElementById('relatorioDataDe')?.value || '';
-        const ate = document.getElementById('relatorioDataAte')?.value || '';
-        const setor = document.getElementById('relatorioSetor')?.value || 'TODOS';
-        const status = document.getElementById('relatorioStatus')?.value || 'TODOS';
-        relatorioComprasFiltradas = comprasList.filter(c => {
-            const data = String(c.data_pedido || '').slice(0, 10);
-            return (!de || data >= de) && (!ate || data <= ate)
-                && (setor === 'TODOS' || c.setor === setor)
-                && (status === 'TODOS' || c.status === status);
-        });
-        const lista = relatorioComprasFiltradas;
-        const ativos = lista.filter(c => c.status !== 'Concluído' && c.status !== 'Cancelado');
-        const concluidos = lista.filter(c => c.status === 'Concluído').length;
-        const pedida = lista.reduce((soma, c) => soma + Number(c.qtd_pedida || 0), 0);
-        const saldo = ativos.reduce((soma, c) => soma + Math.max(0, Number(c.qtd_pedida || 0) - Number(c.qtd_entregue || 0)), 0);
-        const formatar = n => Number(n || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-        const valores = { relKpiTotal: lista.length, relKpiAtivos: ativos.length, relKpiConcluidos: concluidos, relKpiPedida: formatar(pedida), relKpiSaldo: formatar(saldo) };
-        Object.entries(valores).forEach(([id, valor]) => { const el = document.getElementById(id); if (el) el.innerText = valor; });
-        const tbody = document.getElementById('tabelaRelatorioComprasBody');
-        if (!tbody) return;
-        if (!lista.length) {
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:22px; color:var(--muted);">Nenhum pedido encontrado para os filtros selecionados.</td></tr>';
-            return;
-        }
-        tbody.innerHTML = lista.slice().sort((a, b) => String(b.data_pedido || '').localeCompare(String(a.data_pedido || ''))).map(c => {
-            const falta = Math.max(0, Number(c.qtd_pedida || 0) - Number(c.qtd_entregue || 0));
-            const data = c.data_pedido ? c.data_pedido.split('-').reverse().join('/') : '—';
-            return '<tr><td><strong>' + escapeHtml(c.num_pedido || '—') + '</strong><br><small>' + data + '</small></td><td>' + escapeHtml(c.setor || '—') + '</td><td>' + escapeHtml(c.item_descricao || '—') + '</td><td>' + formatar(c.qtd_pedida) + ' ' + escapeHtml(c.unidade || 'UN') + '</td><td>' + formatar(c.qtd_entregue) + '</td><td style="font-weight:700; color:' + (falta > 0 ? 'var(--danger)' : 'var(--success)') + ';">' + formatar(falta) + '</td><td>' + badgeStatusHtml(c.status) + '</td></tr>';
-        }).join('');
+    function dataRelatorioRegistro(r,tipo){return tipo==='AE'?(r.data_emissao||r.created_at||r.createdat||''):tipo==='AF'?(r.createdat||r.created_at||r.data_conclusao||''):(r.data_pedido||r.created_at||r.createdat||'');}
+    function filtrarRegistrosRelatorio(lista,tipo){
+        const de=document.getElementById('relatorioDataDe')?.value||'',ate=document.getElementById('relatorioDataAte')?.value||'',setor=document.getElementById('relatorioSetor')?.value||'TODOS',st=document.getElementById('relatorioStatus')?.value||'TODOS';
+        return (lista||[]).filter(r=>{const d=String(dataRelatorioRegistro(r,tipo)||'').slice(0,10);return (!de||!d||d>=de)&&(!ate||!d||d<=ate)&&(tipo==='AE'||setor==='TODOS'||String(r.setor||'')===setor)&&(tipo!=='COMPRA'||st==='TODOS'||r.status===st);});
     }
-
-    function exportarRelatorioCompras() {
-        if (!relatorioComprasFiltradas.length) {
-            alert('Não há pedidos para exportar com os filtros selecionados.');
-            return;
-        }
-        const linhas = relatorioComprasFiltradas.map(c => ({
-            'Pedido': c.num_pedido || '',
-            'Data': c.data_pedido || '',
-            'Setor': c.setor || '',
-            'Solicitante': c.solicitante || '',
-            'Descrição': c.item_descricao || '',
-            'Quantidade pedida': Number(c.qtd_pedida || 0),
-            'Quantidade entregue': Number(c.qtd_entregue || 0),
-            'Saldo pendente': Math.max(0, Number(c.qtd_pedida || 0) - Number(c.qtd_entregue || 0)),
-            'AF vinculada': c.num_af_vinculada || '',
-            'Status': c.status || ''
-        }));
-        const ws = XLSX.utils.json_to_sheet(linhas);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Relatorio_Gerencial');
-        XLSX.writeFile(wb, 'Relatorio_Gerencial_Compras_SIA_Saude.xlsx');
+    function formatarDataRelatorio(v){if(!v)return '—';const m=String(v).slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'/'+m[2]+'/'+m[1]:String(v);}
+    function moedaRelatorio(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+    function renderizarRelatorioCompras(){
+        const compras=filtrarRegistrosRelatorio(comprasList,'COMPRA'),aes=filtrarRegistrosRelatorio(aeList,'AE'),afs=filtrarRegistrosRelatorio(afsList,'AF');relatorioComprasFiltradas=compras;
+        const ativos=compras.filter(c=>c.status!=='Concluído'&&c.status!=='Cancelado'),concluidos=compras.filter(c=>c.status==='Concluído').length,pedida=compras.reduce((s,c)=>s+Number(c.qtd_pedida||0),0),saldoQtd=ativos.reduce((s,c)=>s+Math.max(0,Number(c.qtd_pedida||0)-Number(c.qtd_entregue||0)),0);
+        const valorAEs=aes.reduce((s,a)=>s+Number(a.valor_total||0),0),valorAFs=afs.reduce((s,a)=>s+Number(a.valortotal||a.valorTotal||0),0),parciais=afs.filter(a=>Array.isArray(a.parciais)&&a.parciais.length>0);
+        const saldoAF=afs.reduce((s,a)=>{const rec=Array.isArray(a.parciais)?a.parciais.reduce((v,p)=>v+Number(p.valor||0),0):0;return s+Math.max(0,Number(a.valortotal||a.valorTotal||0)-rec-Number(a.saldo_cancelado||0));},0);
+        const vals={relKpiTotal:compras.length,relKpiAtivos:ativos.length,relKpiConcluidos:concluidos,relKpiPedida:pedida.toLocaleString('pt-BR',{maximumFractionDigits:3}),relKpiSaldo:saldoQtd.toLocaleString('pt-BR',{maximumFractionDigits:3}),relKpiAEs:aes.length,relKpiAFs:afs.length,relKpiParciais:parciais.length,relKpiValorAEs:moedaRelatorio(valorAEs)+' em AEs',relKpiValorAFs:moedaRelatorio(valorAFs)+' em AFs',relKpiSaldoFinanceiro:moedaRelatorio(saldoAF)};
+        Object.entries(vals).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});
+        const tc=document.getElementById('tabelaRelatorioComprasBody');if(tc)tc.innerHTML=compras.length?compras.map(c=>{const falta=Math.max(0,Number(c.qtd_pedida||0)-Number(c.qtd_entregue||0));return '<tr><td><b>'+escapeHtml(c.num_pedido||'—')+'</b><br><small>'+formatarDataRelatorio(c.data_pedido)+'</small></td><td>'+escapeHtml(c.setor||'—')+'</td><td>'+escapeHtml(c.solicitante||'—')+'</td><td>'+escapeHtml(c.item_descricao||'—')+'</td><td>'+Number(c.qtd_pedida||0).toLocaleString('pt-BR')+' '+escapeHtml(c.unidade||'UN')+'</td><td>'+Number(c.qtd_entregue||0).toLocaleString('pt-BR')+'</td><td>'+falta.toLocaleString('pt-BR')+'</td><td>'+escapeHtml(c.num_af_vinculada||'—')+'</td><td>'+badgeStatusHtml(c.status)+'</td></tr>';}).join(''):'<tr><td colspan="9" style="text-align:center;padding:18px;">Nenhum pedido encontrado.</td></tr>';
+        const ta=document.getElementById('tabelaRelatorioAEsBody');if(ta)ta.innerHTML=aes.length?aes.map(a=>{const itens=(a.itens||[]).map(i=>(i.descricao||'')+' ('+Number(i.quantidade||0).toLocaleString('pt-BR')+')').join('; ');return '<tr><td><b>'+escapeHtml(a.numero_ae||'—')+'</b></td><td>'+formatarDataRelatorio(dataRelatorioRegistro(a,'AE'))+'</td><td>'+escapeHtml(a.fornecedor||'—')+'</td><td>'+escapeHtml(a.numero_empenho||'—')+'</td><td>'+escapeHtml(itens||'—')+'</td><td>'+moedaRelatorio(a.valor_total)+'</td><td>'+escapeHtml(a.status||'—')+'</td><td>'+formatarDataRelatorio(a.vigencia_ata)+'</td></tr>';}).join(''):'<tr><td colspan="8" style="text-align:center;padding:18px;">Nenhuma AE encontrada.</td></tr>';
+        const tf=document.getElementById('tabelaRelatorioAFsBody');if(tf)tf.innerHTML=afs.length?afs.map(a=>{const total=Number(a.valortotal||a.valorTotal||0),rec=Array.isArray(a.parciais)?a.parciais.reduce((v,p)=>v+Number(p.valor||0),0):0,saldo=Math.max(0,total-rec-Number(a.saldo_cancelado||0)),ae=aeList.find(x=>Number(x.id)===Number(a.ae_id));return '<tr><td><b>'+escapeHtml(a.numaf||a.numAf||'—')+'</b></td><td>'+escapeHtml(a.numempenho||a.numEmpenho||'—')+'</td><td>'+escapeHtml(ae?ae.numero_ae:'—')+'</td><td>'+escapeHtml(a.setor||'—')+'</td><td>'+escapeHtml(a.fornecedor||'—')+'</td><td>'+escapeHtml(a.produtos||'—')+'</td><td>'+moedaRelatorio(total)+'</td><td>'+(Array.isArray(a.parciais)?a.parciais.length:0)+'</td><td>'+moedaRelatorio(saldo)+'</td><td>'+escapeHtml(a.statussancao||a.statusSancao||'Regular')+'</td><td>'+formatarDataRelatorio(a.prazoentrega||a.prazoEntrega)+'</td></tr>';}).join(''):'<tr><td colspan="11" style="text-align:center;padding:18px;">Nenhuma AF encontrada.</td></tr>';
+        const status=document.getElementById('relatorioStatusCarga');if(status)status.textContent='Dados carregados: '+compras.length+' compras, '+aes.length+' AEs e '+afs.length+' AFs. O filtro de setor se aplica a Compras e AFs; AEs são exibidas no período selecionado.';
+    }
+    function exportarRelatorioCompras(){
+        const compras=filtrarRegistrosRelatorio(comprasList,'COMPRA'),aes=filtrarRegistrosRelatorio(aeList,'AE'),afs=filtrarRegistrosRelatorio(afsList,'AF');if(!compras.length&&!aes.length&&!afs.length){alert('Não há registros para exportar com os filtros selecionados.');return;}
+        const wb=XLSX.utils.book_new(),add=(n,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{Informação:'Nenhum registro'}]),n);
+        add('Compras',compras.map(c=>({'Pedido':c.num_pedido||'','Data':c.data_pedido||'','Setor':c.setor||'','Solicitante':c.solicitante||'','Descrição':c.item_descricao||'','Qtd pedida':Number(c.qtd_pedida||0),'Qtd entregue':Number(c.qtd_entregue||0),'Saldo':Math.max(0,Number(c.qtd_pedida||0)-Number(c.qtd_entregue||0)),'AF vinculada':c.num_af_vinculada||'','Status':c.status||'','Observações':c.observacoes||''})));
+        add('AEs',aes.map(a=>({'AE':a.numero_ae||'','Data emissão':a.data_emissao||'','Fornecedor':a.fornecedor||'','Nº empenho':a.numero_empenho||'','Valor total':Number(a.valor_total||0),'Status':a.status||'','Vigência ata':a.vigencia_ata||'','Itens':(a.itens||[]).map(i=>(i.descricao||'')+' - Qtd '+Number(i.quantidade||0)+' - Unit. '+Number(i.valor_unitario||0)).join(' | ')})));
+        add('AFs',afs.map(a=>({'AF':a.numaf||a.numAf||'','Empenho':a.numempenho||a.numEmpenho||'','ID AE vinculada':a.ae_id||'','Setor':a.setor||'','Fornecedor':a.fornecedor||'','Produtos':a.produtos||'','Valor total':Number(a.valortotal||a.valorTotal||0),'Recebido parcial':Array.isArray(a.parciais)?a.parciais.reduce((v,p)=>v+Number(p.valor||0),0):0,'Saldo cancelado':Number(a.saldo_cancelado||0),'Status':a.statussancao||a.statusSancao||'Regular','Prazo entrega':a.prazoentrega||a.prazoEntrega||'','Vigência ata':a.vigenciaata||a.vigenciaAta||'','Observações':a.observacoes||'','Parciais':JSON.stringify(a.parciais||[]),'Cobranças':JSON.stringify(a.cobrancas||[])})));
+        XLSX.writeFile(wb,'Relatorio_Gerencial_Consolidado_SIA_Saude.xlsx');
     }
 
     // MÓDULO AE — cadastro manual, importação assistida de PDF e acompanhamento.
