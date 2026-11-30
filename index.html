@@ -1252,7 +1252,11 @@ function abrirModulo(modulo) {
     }
 
     if (modulo === 'compras') carregarAEs();
-    if (modulo === 'dashboard') renderizarDashboard();
+    if (modulo === 'dashboard') {
+        renderizarDashboard();
+        // Ao retornar à Visão Geral, atualiza os dados sem exigir a abertura de Compras ou AFs.
+        Promise.allSettled([carregarAfsDashboard(), carregarAEs()]).then(() => renderizarDashboard());
+    }
     if (modulo === 'integracao') renderizarCruzamento();
     if (modulo === 'historico') carregarHistoricoCompras();
     if (modulo === 'relatorios') {
@@ -1263,36 +1267,63 @@ function abrirModulo(modulo) {
 
 
     // 3. CARREGAMENTO DE DADOS DO SUPABASE
-    async function inicializarDadosPortal() {
-        // A chave Gemini nunca é enviada ao navegador. Chamadas passam pela Edge Function autenticada.
-        // Busca setores
-        const { data: sts } = await _supabase.from('setores').select('*');
-        setoresList = sts || [
-            { nome: 'Básica/Rede' },
-            { nome: 'Pronto-socorro' },
-            { nome: 'Mandado Judicial/Case' },
-            { nome: 'Enfermagem' }
-        ];
-        popularSelectSetores();
-
-        // Busca AFs para vincular e cruzar dados
-        await carregarAfsDashboard();
-
-        // Busca Pedidos de Compra
-        await carregarCompras();
-        await carregarAEs();
+    // Busca todos os registros em páginas para não perder AFs antigas quando a tabela ultrapassa o limite padrão do Supabase.
+    async function buscarTodosRegistrosPortal(tabela, colunaOrdem = 'id', descendente = false) {
+        const tamanhoPagina = 1000;
+        let inicio = 0;
+        const registros = [];
+        while (true) {
+            let consulta = _supabase.from(tabela).select('*');
+            if (colunaOrdem) consulta = consulta.order(colunaOrdem, { ascending: !descendente });
+            const { data, error } = await consulta.range(inicio, inicio + tamanhoPagina - 1);
+            if (error) throw error;
+            const pagina = data || [];
+            registros.push(...pagina);
+            if (pagina.length < tamanhoPagina) break;
+            inicio += tamanhoPagina;
+        }
+        return registros;
     }
 
-    // Mantém o painel geral sincronizado com as AFs cadastradas no módulo separado.
-    async function carregarAfsDashboard() {
-        const { data, error } = await _supabase.from('afs').select('*');
-        if (error) {
-            console.error('Erro ao atualizar AFs do painel:', error);
-            return;
+    async function inicializarDadosPortal() {
+        // A chave Gemini nunca é enviada ao navegador. Chamadas passam pela Edge Function autenticada.
+        try {
+            const { data: sts, error: erroSetores } = await _supabase.from('setores').select('*');
+            if (erroSetores) console.error('Erro ao carregar setores:', erroSetores);
+            setoresList = sts || [
+                { nome: 'Básica/Rede' },
+                { nome: 'Pronto-socorro' },
+                { nome: 'Mandado Judicial/Case' },
+                { nome: 'Enfermagem' }
+            ];
+            popularSelectSetores();
+
+            // Carrega os módulos em paralelo para a Visão Geral não depender da abertura de outras abas.
+            const resultados = await Promise.allSettled([
+                carregarAfsDashboard(),
+                carregarCompras(),
+                carregarAEs()
+            ]);
+            resultados.forEach((resultado, indice) => {
+                if (resultado.status === 'rejected') {
+                    console.error('Falha no carregamento inicial do portal (' + indice + '):', resultado.reason);
+                }
+            });
+            renderizarDashboard();
+        } catch (err) {
+            console.error('Erro na inicialização dos dados do portal:', err);
         }
-        afsList = data || [];
-        popularDatalistAfs();
-        renderizarDashboard();
+    }
+
+    // Mantém o painel geral sincronizado com todas as AFs, inclusive registros antigos.
+    async function carregarAfsDashboard() {
+        try {
+            afsList = await buscarTodosRegistrosPortal('afs', 'id', false);
+            popularDatalistAfs();
+            renderizarDashboard();
+        } catch (error) {
+            console.error('Erro ao atualizar AFs do painel:', error);
+        }
     }
 
     // Atualiza quando uma AF é criada/alterada em outra tela ou aba.
@@ -1998,10 +2029,12 @@ ${texto.slice(0,24000)}`;
     async function carregarAEs() {
         const tbody = document.getElementById('tabelaAEsBody');
         if (!tbody) return;
-        const { data, error } = await _supabase.from('ae_solicitacoes').select('*').order('created_at', { ascending: false });
-        if (error) {
+        let data;
+        try {
+            data = await buscarTodosRegistrosPortal('ae_solicitacoes', 'id', true);
+        } catch (error) {
             console.error('Erro ao carregar AEs:', error);
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--danger);padding:18px;">Não foi possível carregar as AEs. Confira se a migração do Supabase foi aplicada.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--danger);padding:18px;">Não foi possível carregar as AEs. Confira a conexão e as permissões do Supabase.</td></tr>';
             return;
         }
         aeList = data || [];
