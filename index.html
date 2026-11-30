@@ -726,6 +726,9 @@ th, td { border-bottom-color: #e8edf3; }
 .table-wrap { border: 1px solid var(--sia-border); border-radius: 12px; }
 #view-afs .iframe-container { border: 0; box-shadow: none; background: transparent; }
 
+
+/* Compras: cadastro único pela AE; formulário legado preservado apenas no código para histórico. */
+.card:has(#formCompra){display:none!important}
 </style>
 </head>
 <body>
@@ -878,7 +881,7 @@ th, td { border-bottom-color: #e8edf3; }
             </div>
             <div class="card">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
-                    <div><h3 style="color:var(--text-main);font-size:1.08rem;">Nova Autorização de Empenho</h3><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Importe o PDF do Fiorilli ou preencha os dados manualmente.</p></div>
+                    <div><h3 style="color:var(--text-main);font-size:1.08rem;">Nova solicitação de compra / AE</h3><p style="font-size:.8rem;color:var(--muted);margin-top:4px;">Cadastre a solicitação uma única vez, importe o PDF da AE ou informe manualmente os produtos, quantidades e valores unitários.</p></div>
                     <div>
                         <input type="file" id="inputPdfAE" accept="application/pdf" style="display:none" onchange="lerPdfAE(event)">
                         <button type="button" id="btnPdfAE" class="btn btn-outline" onclick="document.getElementById('inputPdfAE').click()">📄 Importar PDF da AE</button>
