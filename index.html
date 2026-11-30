@@ -1187,7 +1187,7 @@ th, td { border-bottom-color: #e8edf3; }
         }
     }
 
-    function entrarNoPortal(user) {
+    async function entrarNoPortal(user) {
         document.getElementById('loginOverlay').style.display = 'none';
         document.getElementById('appLayout').style.display = 'flex';
         document.getElementById('sideUserName').innerText = user.nome || 'Usuário';
@@ -1195,7 +1195,15 @@ th, td { border-bottom-color: #e8edf3; }
         document.getElementById('topUserBadge').innerText = user.nome || 'Online';
         const campoDataPedido = document.getElementById('compDataPedido');
         if (campoDataPedido) campoDataPedido.value = new Date().toISOString().split('T')[0];
-        inicializarDadosPortal();
+
+        // Garante que a Visão Geral esteja efetivamente aberta desde o primeiro instante após o login.
+        abrirModulo('dashboard');
+        const dashboard = document.getElementById('dashboardGraficoMensal');
+        if (dashboard) dashboard.innerHTML = '<div class="dash-empty">Carregando informações do painel...</div>';
+
+        // Aguarda o carregamento dos dados e só então finaliza a atualização visual inicial.
+        await inicializarDadosPortal();
+        renderizarDashboard();
     }
 
     async function sairPortal() {
@@ -1298,17 +1306,18 @@ function abrirModulo(modulo) {
             ];
             popularSelectSetores();
 
-            // Carrega os módulos em paralelo para a Visão Geral não depender da abertura de outras abas.
+            // Carrega primeiro os dados essenciais do painel em paralelo e aguarda sua conclusão.
             const resultados = await Promise.allSettled([
                 carregarAfsDashboard(),
-                carregarCompras(),
-                carregarAEs()
+                carregarAEs(),
+                carregarCompras()
             ]);
             resultados.forEach((resultado, indice) => {
                 if (resultado.status === 'rejected') {
                     console.error('Falha no carregamento inicial do portal (' + indice + '):', resultado.reason);
                 }
             });
+            // Renderização final explícita após todos os carregadores terminarem.
             renderizarDashboard();
         } catch (err) {
             console.error('Erro na inicialização dos dados do portal:', err);
