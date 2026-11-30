@@ -841,6 +841,7 @@ th, td { border-bottom-color: #e8edf3; }
     <button class="btn btn-outline" type="button" onclick="openModalFornecedores()">📖 Contatos</button>
     <button class="btn btn-outline" type="button" onclick="openNotifications()">🔔 Notificações <span id="notifBadge" class="notif-badge" style="display:none;margin-left:3px;">0</span></button>
     <button class="btn btn-outline" type="button" onclick="openModalRelatorio()">📊 Relatórios</button>
+    <button class="btn btn-outline" type="button" id="btnGestaoSetores" onclick="openModalSetores()" style="display:none;">🏷️ Setores</button>
 </div>
 
 <div id="notificationPanel" class="notification-panel no-print">
@@ -1559,6 +1560,8 @@ async function ativarSessaoAFs(session) {
 
     const userLabel = document.getElementById('loggedUserName');
     if (userLabel) userLabel.innerText = nomeUsuario || 'Usuário';
+    const btnSetores = document.getElementById('btnGestaoSetores');
+    if (btnSetores) btnSetores.style.display = usuarioLogado && ['admin', 'administrador'].includes(String(usuarioLogado.papel || '').toLowerCase()) ? 'inline-flex' : 'none';
 }
     } catch (error) {
         console.error('Erro ao ativar sessão AFs:', error);
@@ -1629,7 +1632,29 @@ restaurarSessaoAFs();
         location.reload();
     }
 
+    function aplicarTemaPessoalAF(tema) {
+        if (!tema || typeof tema !== 'object') return;
+        const fundo = /^#[0-9a-f]{6}$/i.test(tema.background_color || '') ? tema.background_color : '#f3f6fa';
+        const destaque = /^#[0-9a-f]{6}$/i.test(tema.primary_color || '') ? tema.primary_color : '#1769aa';
+        const root = document.documentElement;
+        root.style.setProperty('--page-bg', fundo);
+        root.style.setProperty('--bg', fundo);
+        root.style.setProperty('--primary', destaque);
+        root.style.setProperty('--primary-dark', destaque);
+    }
+
+    window.addEventListener('message', event => {
+        if (event.origin !== window.location.origin || event.data?.type !== 'sia-theme') return;
+        aplicarTemaPessoalAF(event.data.theme);
+    });
+
     async function initApp() {
+        try {
+            if (usuarioLogado?.id) {
+                const salvo = localStorage.getItem('sia_tema_usuario:' + usuarioLogado.id);
+                if (salvo) aplicarTemaPessoalAF(JSON.parse(salvo));
+            }
+        } catch (e) { console.warn('Não foi possível aplicar o tema pessoal no módulo AFs:', e); }
         try { 
             await fetchConfig(); 
             sortearFraseMotivacional(false);
@@ -2042,7 +2067,13 @@ restaurarSessaoAFs();
         });
     }
 
-    function openModalSetores() { document.getElementById('modalSetores').style.display = 'flex'; }
+    function openModalSetores() {
+        if (!usuarioLogado || !['admin', 'administrador'].includes(String(usuarioLogado.papel || '').toLowerCase())) {
+            alert('Somente administradores podem gerenciar os setores.');
+            return;
+        }
+        document.getElementById('modalSetores').style.display = 'flex';
+    }
     function closeModalSetores() { document.getElementById('modalSetores').style.display = 'none'; resetSetorForm(); }
 
     function editSetor(id, nome, cor) {
@@ -2281,10 +2312,7 @@ restaurarSessaoAFs();
             return;
         }
 
-        if (payload.ae_id) {
-            const { error: erroStatusAE } = await _supabase.from('ae_solicitacoes').update({ status: 'AF emitida' }).eq('id', payload.ae_id);
-            if (erroStatusAE) console.warn('AF salva, mas não foi possível atualizar o status da AE:', erroStatusAE.message);
-        }
+        if (payload.ae_id) await recalcularStatusAE(payload.ae_id);
         registrarLog(editId ? `Atualizou AF: ${payload.numaf}` : `Cadastrou nova AF: ${payload.numaf}`, payload.numaf);
         alert(payload.ae_id ? 'AF salva e vínculo com a AE confirmado!' : 'AF salva sem vínculo com AE.');
         resetForm();
@@ -2430,6 +2458,7 @@ restaurarSessaoAFs();
                 }
             }
         }
+        if (af.ae_id) await recalcularStatusAE(af.ae_id);
         registrarLog((indexParcial >= 0 ? 'Editou' : 'Registrou') + ' entrega parcial NF ' + nf + ' na AF: ' + (af.numaf || af.numAf), af.numaf || af.numAf);
         closeModalParcial();
         await fetchAfs();
@@ -2455,6 +2484,7 @@ restaurarSessaoAFs();
                 const { data: itensAe } = await _supabase.from('ae_itens').select('id').eq('ae_id', af.ae_id);
                 for (const item of (itensAe || [])) await _supabase.from('ae_itens').update({ quantidade_recebida: totais[Number(item.id)] || 0 }).eq('id', item.id);
             }
+            if (af.ae_id) await recalcularStatusAE(af.ae_id);
             registrarLog(`Excluiu entrega parcial na AF: ${af.numaf || af.numAf}`, af.numaf || af.numAf);
             await fetchAfs();
         }
@@ -2462,6 +2492,38 @@ restaurarSessaoAFs();
 
     function tratarMudancaStatusSelect(id, novoStatus) {
         alterarStatusManual(id, novoStatus);
+    }
+
+    async function recalcularStatusAE(aeId) {
+        if (!aeId) return;
+        try {
+            const [{ data: afsVinculadas, error: erroAfs }, { data: itensAe, error: erroItens }] = await Promise.all([
+                _supabase.from('afs').select('statussancao').eq('ae_id', aeId),
+                _supabase.from('ae_itens').select('quantidade,quantidade_recebida').eq('ae_id', aeId)
+            ]);
+            if (erroAfs) throw erroAfs;
+            if (erroItens) throw erroItens;
+            const statusAfs = (afsVinculadas || []).map(x => x.statussancao || 'Regular');
+            if (!statusAfs.length) return;
+            const itens = itensAe || [];
+            const todosItensRecebidos = itens.length > 0 && itens.every(i => Number(i.quantidade_recebida || 0) >= Number(i.quantidade || 0));
+            const todosEntregues = statusAfs.every(s => s === 'Entregue');
+            const todosCancelados = statusAfs.every(s => s === 'Saldo Cancelado');
+            const existeRecebimento = itens.some(i => Number(i.quantidade_recebida || 0) > 0) ||
+                statusAfs.some(s => s === 'Entregue' || s === 'Entrega Parcial');
+            let novoStatus;
+            if (todosItensRecebidos || todosEntregues) novoStatus = 'Entregue';
+            else if (todosCancelados) novoStatus = 'Saldo Cancelado';
+            else if (existeRecebimento) novoStatus = 'Entrega Parcial';
+            else novoStatus = 'AF emitida';
+            const { error } = await _supabase.from('ae_solicitacoes').update({ status: novoStatus }).eq('id', aeId);
+            if (error) throw error;
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'sia-ae-updated', aeId }, window.location.origin);
+            }
+        } catch (error) {
+            console.warn('Não foi possível sincronizar a situação da AE:', error.message);
+        }
     }
 
     async function alterarStatusManual(id, novoStatus) {
@@ -2492,6 +2554,7 @@ restaurarSessaoAFs();
         } else {
             if (af) {
                 registrarLog(`Alterou status para "${novoStatus}" na AF: ${af.numaf || af.numAf}`, af.numaf || af.numAf);
+                if (af.ae_id) await recalcularStatusAE(af.ae_id);
             }
         }
 

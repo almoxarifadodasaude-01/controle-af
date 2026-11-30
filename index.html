@@ -820,6 +820,10 @@ th, td { border-bottom-color: #e8edf3; }
                     <span class="nav-icon">📊</span>
                     <span class="hide-collapsed">Relatórios Gerenciais</span>
                 </button>
+                <button type="button" id="btn-mod-personalizacao" class="nav-btn" onclick="abrirModulo('personalizacao')">
+                    <span class="nav-icon">🎨</span>
+                    <span class="hide-collapsed">Minha personalização</span>
+                </button>
             </div>
         </div>
 
@@ -965,6 +969,37 @@ th, td { border-bottom-color: #e8edf3; }
                         <tbody id="tabelaCruzamentoBody"></tbody>
                     </table>
                 </div>
+            </div>
+        </section>
+
+        <!-- PREFERÊNCIAS INDIVIDUAIS DO USUÁRIO -->
+        <section id="view-personalizacao" class="module-view">
+            <div class="card">
+                <div style="margin-bottom:18px;">
+                    <h3 style="font-size:1.08rem;color:var(--text-main);">🎨 Minha personalização</h3>
+                    <p style="font-size:.84rem;color:var(--muted);margin-top:5px;">Altere as cores do SIA-Saúde. Estas preferências ficam salvas somente na sua conta e não afetam os demais funcionários.</p>
+                </div>
+                <div class="form-grid">
+                    <div>
+                        <label for="temaFundo">Cor de fundo do sistema</label>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <input type="color" id="temaFundo" value="#f3f6fa" oninput="previsualizarTemaUsuario()" style="height:44px;max-width:76px;padding:4px;">
+                            <span style="font-size:.8rem;color:var(--muted);">Fundo das páginas e áreas externas</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="temaDestaque">Cor de destaque</label>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <input type="color" id="temaDestaque" value="#1769aa" oninput="previsualizarTemaUsuario()" style="height:44px;max-width:76px;padding:4px;">
+                            <span style="font-size:.8rem;color:var(--muted);">Botões, seleções e detalhes</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+                    <button type="button" class="btn btn-primary" id="btnSalvarTema" onclick="salvarPreferenciasUsuario()">💾 Salvar na minha conta</button>
+                    <button type="button" class="btn btn-outline" onclick="restaurarTemaPadrao()">Restaurar padrão</button>
+                </div>
+                <p id="temaStatus" style="font-size:.78rem;color:var(--muted);margin-top:12px;">As alterações só serão aplicadas definitivamente após salvar.</p>
             </div>
         </section>
 
@@ -1187,12 +1222,102 @@ th, td { border-bottom-color: #e8edf3; }
         }
     }
 
+    const TEMA_PADRAO_USUARIO = { background_color: '#f3f6fa', primary_color: '#1769aa' };
+    let temaUsuarioAtual = { ...TEMA_PADRAO_USUARIO };
+
+    function aplicarTemaUsuario(tema, sincronizarArmazenamento = true) {
+        const fundo = /^#[0-9a-f]{6}$/i.test(tema?.background_color || '') ? tema.background_color : TEMA_PADRAO_USUARIO.background_color;
+        const destaque = /^#[0-9a-f]{6}$/i.test(tema?.primary_color || '') ? tema.primary_color : TEMA_PADRAO_USUARIO.primary_color;
+        temaUsuarioAtual = { background_color: fundo, primary_color: destaque };
+        const root = document.documentElement;
+        root.style.setProperty('--bg-page', fundo);
+        root.style.setProperty('--page-bg', fundo);
+        root.style.setProperty('--sia-bg', fundo);
+        root.style.setProperty('--primary', destaque);
+        root.style.setProperty('--primary-dark', destaque);
+        root.style.setProperty('--sia-primary', destaque);
+        root.style.setProperty('--sia-primary-dark', destaque);
+        if (sincronizarArmazenamento && usuarioLogado?.id) {
+            localStorage.setItem('sia_tema_usuario:' + usuarioLogado.id, JSON.stringify(temaUsuarioAtual));
+        }
+        const iframe = document.getElementById('iframeAfs');
+        if (iframe?.contentWindow) {
+            iframe.contentWindow.postMessage({ type: 'sia-theme', theme: temaUsuarioAtual }, window.location.origin);
+        }
+    }
+
+    async function carregarPreferenciasUsuario(user) {
+        aplicarTemaUsuario(TEMA_PADRAO_USUARIO, false);
+        if (!user?.id) return;
+        try {
+            const { data, error } = await _supabase.from('preferencias_usuarios')
+                .select('background_color,primary_color')
+                .eq('user_id', user.id)
+                .maybeSingle();
+            if (error) throw error;
+            const tema = data || TEMA_PADRAO_USUARIO;
+            aplicarTemaUsuario(tema);
+            const fundo = document.getElementById('temaFundo');
+            const destaque = document.getElementById('temaDestaque');
+            if (fundo) fundo.value = temaUsuarioAtual.background_color;
+            if (destaque) destaque.value = temaUsuarioAtual.primary_color;
+        } catch (error) {
+            console.warn('Não foi possível carregar as preferências individuais:', error.message);
+            const status = document.getElementById('temaStatus');
+            if (status) status.textContent = 'Não foi possível carregar suas preferências. Verifique se a tabela de preferências foi criada no Supabase.';
+        }
+    }
+
+    function previsualizarTemaUsuario() {
+        const fundo = document.getElementById('temaFundo')?.value || TEMA_PADRAO_USUARIO.background_color;
+        const destaque = document.getElementById('temaDestaque')?.value || TEMA_PADRAO_USUARIO.primary_color;
+        aplicarTemaUsuario({ background_color: fundo, primary_color: destaque });
+        const status = document.getElementById('temaStatus');
+        if (status) status.textContent = 'Pré-visualização ativa. Clique em “Salvar na minha conta” para manter estas cores nos próximos acessos.';
+    }
+
+    async function salvarPreferenciasUsuario() {
+        if (!usuarioLogado?.id) { alert('Entre no sistema para salvar suas preferências.'); return; }
+        const payload = {
+            user_id: usuarioLogado.id,
+            background_color: document.getElementById('temaFundo').value,
+            primary_color: document.getElementById('temaDestaque').value,
+            updated_at: new Date().toISOString()
+        };
+        const btn = document.getElementById('btnSalvarTema');
+        if (btn) { btn.disabled = true; btn.textContent = 'Salvando...'; }
+        try {
+            const { error } = await _supabase.from('preferencias_usuarios').upsert(payload, { onConflict: 'user_id' });
+            if (error) throw error;
+            aplicarTemaUsuario(payload);
+            const status = document.getElementById('temaStatus');
+            if (status) status.textContent = 'Preferências salvas na sua conta. Elas serão restauradas automaticamente no próximo acesso.';
+        } catch (error) {
+            alert('Não foi possível salvar sua personalização: ' + error.message);
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '💾 Salvar na minha conta'; }
+        }
+    }
+
+    async function restaurarTemaPadrao() {
+        document.getElementById('temaFundo').value = TEMA_PADRAO_USUARIO.background_color;
+        document.getElementById('temaDestaque').value = TEMA_PADRAO_USUARIO.primary_color;
+        previsualizarTemaUsuario();
+        await salvarPreferenciasUsuario();
+    }
+
+    window.addEventListener('message', event => {
+        if (event.origin !== window.location.origin || event.data?.type !== 'sia-ae-updated') return;
+        carregarAEs();
+    });
+
     async function entrarNoPortal(user) {
         document.getElementById('loginOverlay').style.display = 'none';
         document.getElementById('appLayout').style.display = 'flex';
         document.getElementById('sideUserName').innerText = user.nome || 'Usuário';
         document.getElementById('sideUserCargo').innerText = user.cargo || 'Almoxarifado Saúde';
         document.getElementById('topUserBadge').innerText = user.nome || 'Online';
+        await carregarPreferenciasUsuario(user);
         const campoDataPedido = document.getElementById('compDataPedido');
         if (campoDataPedido) campoDataPedido.value = new Date().toISOString().split('T')[0];
 
@@ -1251,7 +1376,8 @@ function abrirModulo(modulo) {
         whatsapp: ['Central de Atendimento WhatsApp', 'Comunicação integrada por setores do Almoxarifado da Saúde'],
         integracao: ['Painel Consolidado (Pedidos × AFs)', 'Cruzamento automático entre solicitações de compra e AFs emitidas'],
         historico: ['Histórico de Movimentações', 'Rastreabilidade das inclusões, alterações e exclusões de pedidos'],
-        relatorios: ['Relatórios Gerenciais', 'Indicadores e consultas gerenciais de compras e entregas']
+        relatorios: ['Relatórios Gerenciais', 'Indicadores e consultas gerenciais de compras e entregas'],
+        personalizacao: ['Minha personalização', 'Preferências visuais individuais da sua conta']
     };
 
     if (titulos[modulo]) {
