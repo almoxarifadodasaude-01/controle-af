@@ -787,10 +787,6 @@ th, td { border-bottom-color: #e8edf3; }
                     <span class="nav-icon">🛒</span>
                     <span class="hide-collapsed">Compras & Pedidos</span>
                 </button>
-                <button type="button" id="btn-mod-aes" class="nav-btn" onclick="abrirModulo('aes')">
-                    <span class="nav-icon">🧾</span>
-                    <span class="hide-collapsed">Autorizações de Empenho (AE)</span>
-                </button>
                 <button type="button" id="btn-mod-afs" class="nav-btn" onclick="abrirModulo('afs')">
                     <span class="nav-icon">📦</span>
                     <span class="hide-collapsed">Controle de AFs</span>
@@ -867,8 +863,13 @@ th, td { border-bottom-color: #e8edf3; }
  </div></div>
 </section>
 
-        <!-- MÓDULO AE: AUTORIZAÇÕES DE EMPENHO -->
-        <section id="view-aes" class="module-view">
+
+
+        <!-- MÓDULO 1: COMPRAS & PEDIDOS (CHEFIA) -->
+        <section id="view-compras" class="module-view active">
+
+            <!-- AEs integradas ao fluxo de Compras -->
+
             <div class="kpi-grid">
                 <div class="kpi-card blue"><div class="kpi-label">Total de AEs</div><div class="kpi-val" id="aeKpiTotal">0</div><div class="kpi-sub">Documentos cadastrados</div></div>
                 <div class="kpi-card amber"><div class="kpi-label">Aguardando empenho</div><div class="kpi-val" id="aeKpiAguardando">0</div><div class="kpi-sub">Enviadas para Compras</div></div>
@@ -920,10 +921,8 @@ th, td { border-bottom-color: #e8edf3; }
                 <div class="table-wrap"><table><thead><tr><th>AE / Emissão</th><th>Fornecedor</th><th>Empenho</th><th>Produtos</th><th>Valor</th><th>Situação</th><th>Documento</th></tr></thead>
                     <tbody id="tabelaAEsBody"><tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted);">Carregando AEs...</td></tr></tbody></table></div>
             </div>
-        </section>
 
-        <!-- MÓDULO 1: COMPRAS & PEDIDOS (CHEFIA) -->
-        <section id="view-compras" class="module-view active">
+
             <!-- KPIs -->
             <div class="kpi-grid">
                 <div class="kpi-card blue" onclick="filtrarStatusRapido('TODOS')">
@@ -1383,8 +1382,7 @@ function abrirModulo(modulo) {
 
     const titulos = {
         dashboard: ['Visão Geral do SIA-Saúde', 'Painel gerencial do Almoxarifado da Saúde de Avaré'],
-        aes: ['Autorizações de Empenho (AE)', 'Cadastro, importação de PDF e acompanhamento dos empenhos'],
-        compras: ['Controle de Compras & Pedidos', 'Gestão de solicitações, quantidades pedidas, entregas recebidas e saldos'],
+        compras: ['Compras, AEs & Pedidos', 'Cadastro de autorizações de empenho, solicitações, entregas e saldos'],
         afs: ['Controle Interno de AFs', 'Autorizações de Fornecimento, empenhos, cobranças e vigências'],
         whatsapp: ['Central de Atendimento WhatsApp', 'Comunicação integrada por setores do Almoxarifado da Saúde'],
         integracao: ['Painel Consolidado (Pedidos × AFs)', 'Cruzamento automático entre solicitações de compra e AFs emitidas'],
@@ -1397,7 +1395,7 @@ function abrirModulo(modulo) {
         document.getElementById('topSub').innerText = titulos[modulo][1];
     }
 
-    if (modulo === 'aes') carregarAEs();
+    if (modulo === 'compras') carregarAEs();
     if (modulo === 'dashboard') renderizarDashboard();
     if (modulo === 'integracao') renderizarCruzamento();
     if (modulo === 'historico') carregarHistoricoCompras();
