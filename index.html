@@ -1276,15 +1276,34 @@ function abrirModulo(modulo) {
         popularSelectSetores();
 
         // Busca AFs para vincular e cruzar dados
-        const { data: afData } = await _supabase.from('afs').select('*');
-        afsList = afData || [];
-        popularDatalistAfs();
-        renderizarDashboard();
+        await carregarAfsDashboard();
 
         // Busca Pedidos de Compra
         await carregarCompras();
         await carregarAEs();
     }
+
+    // Mantém o painel geral sincronizado com as AFs cadastradas no módulo separado.
+    async function carregarAfsDashboard() {
+        const { data, error } = await _supabase.from('afs').select('*');
+        if (error) {
+            console.error('Erro ao atualizar AFs do painel:', error);
+            return;
+        }
+        afsList = data || [];
+        popularDatalistAfs();
+        renderizarDashboard();
+    }
+
+    // Atualiza quando uma AF é criada/alterada em outra tela ou aba.
+    _supabase.channel('public:afs-dashboard')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'afs' }, () => carregarAfsDashboard())
+        .subscribe();
+
+    // Fallback: atualiza também quando o usuário retorna à aba do painel.
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') carregarAfsDashboard();
+    });
 
     function popularSelectSetores() {
         const selForm = document.getElementById('compSetor');
