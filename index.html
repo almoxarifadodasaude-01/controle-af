@@ -794,10 +794,6 @@ th, td { border-bottom-color: #e8edf3; }
                     <span class="nav-icon">📦</span>
                     <span class="hide-collapsed">Controle de AFs</span>
                 </button>
-                <button type="button" id="btn-mod-whatsapp" class="nav-btn" onclick="abrirModulo('whatsapp')">
-                    <span class="nav-icon">💬</span>
-                    <span class="hide-collapsed">Atendimento WhatsApp</span>
-                </button>
             </div>
         </div>
 
@@ -932,13 +928,6 @@ th, td { border-bottom-color: #e8edf3; }
         <section id="view-afs" class="module-view">
             <div class="iframe-container">
                 <iframe id="iframeAfs" data-src="afs.html" title="Controle de AFs"></iframe>
-            </div>
-        </section>
-
-        <!-- MÓDULO 3: PAINEL DE ATENDIMENTO WHATSAPP INTEGRADO -->
-        <section id="view-whatsapp" class="module-view">
-            <div class="iframe-container">
-                <iframe id="iframeWhatsapp" src="https://almoxarifado.glsolucoesdigitais.com.br" title="Atendimento WhatsApp"></iframe>
             </div>
         </section>
 
@@ -1393,7 +1382,6 @@ function abrirModulo(modulo) {
         dashboard: ['Visão Geral do SIA-Saúde', 'Painel gerencial do Almoxarifado da Saúde de Avaré'],
         compras: ['Compras, AEs & Pedidos', 'Cadastro de autorizações de empenho, solicitações, entregas e saldos'],
         afs: ['Controle Interno de AFs', 'Autorizações de Fornecimento, empenhos, cobranças e vigências'],
-        whatsapp: ['Central de Atendimento WhatsApp', 'Comunicação integrada por setores do Almoxarifado da Saúde'],
         integracao: ['Painel Consolidado (Pedidos × AFs)', 'Cruzamento automático entre solicitações de compra e AFs emitidas'],
         historico: ['Histórico de Movimentações', 'Rastreabilidade das inclusões, alterações e exclusões de pedidos'],
         relatorios: ['Relatórios Gerenciais', 'Indicadores e consultas gerenciais de compras e entregas'],
