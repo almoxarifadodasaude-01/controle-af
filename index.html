@@ -1229,20 +1229,40 @@ th, td { border-bottom-color: #e8edf3; }
         const fundo = /^#[0-9a-f]{6}$/i.test(tema?.background_color || '') ? tema.background_color : TEMA_PADRAO_USUARIO.background_color;
         const destaque = /^#[0-9a-f]{6}$/i.test(tema?.primary_color || '') ? tema.primary_color : TEMA_PADRAO_USUARIO.primary_color;
         temaUsuarioAtual = { background_color: fundo, primary_color: destaque };
+
+        // Aplica o tema diretamente na página e também nas variáveis usadas pelos componentes.
         const root = document.documentElement;
-        root.style.setProperty('--bg-page', fundo);
-        root.style.setProperty('--page-bg', fundo);
-        root.style.setProperty('--sia-bg', fundo);
-        root.style.setProperty('--primary', destaque);
-        root.style.setProperty('--primary-dark', destaque);
-        root.style.setProperty('--sia-primary', destaque);
-        root.style.setProperty('--sia-primary-dark', destaque);
+        [
+            '--bg-page', '--page-bg', '--sia-bg', '--sia-page'
+        ].forEach(nome => root.style.setProperty(nome, fundo, 'important'));
+        [
+            '--primary', '--primary-dark', '--sia-primary', '--sia-primary-dark'
+        ].forEach(nome => root.style.setProperty(nome, destaque, 'important'));
+        document.body.style.setProperty('background-color', fundo, 'important');
+
         if (sincronizarArmazenamento && usuarioLogado?.id) {
-            localStorage.setItem('sia_tema_usuario:' + usuarioLogado.id, JSON.stringify(temaUsuarioAtual));
+            try {
+                localStorage.setItem('sia_tema_usuario:' + usuarioLogado.id, JSON.stringify(temaUsuarioAtual));
+            } catch (e) {
+                console.warn('Não foi possível guardar o tema localmente:', e);
+            }
         }
+
+        // O módulo AF é carregado em iframe; reaplica o tema também quando terminar de carregar.
         const iframe = document.getElementById('iframeAfs');
-        if (iframe?.contentWindow) {
-            iframe.contentWindow.postMessage({ type: 'sia-theme', theme: temaUsuarioAtual }, window.location.origin);
+        if (iframe) {
+            const enviarTema = () => {
+                try {
+                    iframe.contentWindow?.postMessage({ type: 'sia-theme', theme: temaUsuarioAtual }, window.location.origin);
+                } catch (e) {
+                    console.warn('Não foi possível enviar o tema ao módulo AFs:', e);
+                }
+            };
+            if (!iframe.dataset.temaListener) {
+                iframe.addEventListener('load', enviarTema);
+                iframe.dataset.temaListener = 'true';
+            }
+            enviarTema();
         }
     }
 
