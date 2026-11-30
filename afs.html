@@ -841,6 +841,7 @@ th, td { border-bottom-color: #e8edf3; }
     <button class="btn btn-outline" type="button" onclick="openModalFornecedores()">📖 Contatos</button>
     <button class="btn btn-outline" type="button" onclick="openNotifications()">🔔 Notificações <span id="notifBadge" class="notif-badge" style="display:none;margin-left:3px;">0</span></button>
     <button class="btn btn-outline" type="button" onclick="openModalRelatorio()">📊 Relatórios</button>
+    <button class="btn btn-outline" type="button" id="btnGestaoSetores" onclick="openModalSetores()" style="display:none;">🏷️ Setores</button>
 </div>
 
 <div id="notificationPanel" class="notification-panel no-print">
@@ -1559,6 +1560,8 @@ async function ativarSessaoAFs(session) {
 
     const userLabel = document.getElementById('loggedUserName');
     if (userLabel) userLabel.innerText = nomeUsuario || 'Usuário';
+    const btnSetores = document.getElementById('btnGestaoSetores');
+    if (btnSetores) btnSetores.style.display = usuarioLogado && ['admin', 'administrador'].includes(String(usuarioLogado.papel || '').toLowerCase()) ? 'inline-flex' : 'none';
 }
     } catch (error) {
         console.error('Erro ao ativar sessão AFs:', error);
@@ -2064,7 +2067,13 @@ restaurarSessaoAFs();
         });
     }
 
-    function openModalSetores() { document.getElementById('modalSetores').style.display = 'flex'; }
+    function openModalSetores() {
+        if (!usuarioLogado || !['admin', 'administrador'].includes(String(usuarioLogado.papel || '').toLowerCase())) {
+            alert('Somente administradores podem gerenciar os setores.');
+            return;
+        }
+        document.getElementById('modalSetores').style.display = 'flex';
+    }
     function closeModalSetores() { document.getElementById('modalSetores').style.display = 'none'; resetSetorForm(); }
 
     function editSetor(id, nome, cor) {
