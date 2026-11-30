@@ -1027,9 +1027,9 @@ th, td { border-bottom-color: #e8edf3; }
                 </div>
                 <div class="form-grid">
                     <div><label>Data inicial</label><input id="relatorioDataDe" type="date" ></div>
-                    <div><label>Data final</label><input id="relatorioDataAte" type="date" onchange="renderizarRelatorioCompras()"></div>
-                    <div><label>Setor (Compras e AFs)</label><select id="relatorioSetor" onchange="renderizarRelatorioCompras()"><option value="TODOS">Todos os setores</option></select></div>
-                    <div><label>Status dos pedidos de compra</label><select id="relatorioStatus" onchange="renderizarRelatorioCompras()"><option value="TODOS">Todos os status</option><option value="Aguardando AF">Aguardando AF</option><option value="Em Cotação">Em Cotação</option><option value="AF Emitida">AF Emitida</option><option value="Entrega Parcial">Entrega Parcial</option><option value="Concluído">Concluído</option><option value="Cancelado">Cancelado</option></select></div>
+                    <div><label>Data final</label><input id="relatorioDataAte" type="date"></div>
+                    <div><label>Setor (Compras e AFs)</label><select id="relatorioSetor"><option value="TODOS">Todos os setores</option></select></div>
+                    <div><label>Status dos pedidos de compra</label><select id="relatorioStatus"><option value="TODOS">Todos os status</option><option value="Aguardando AF">Aguardando AF</option><option value="Em Cotação">Em Cotação</option><option value="AF Emitida">AF Emitida</option><option value="Entrega Parcial">Entrega Parcial</option><option value="Concluído">Concluído</option><option value="Cancelado">Cancelado</option></select></div>
                 </div>
                 <div style="display:flex;justify-content:flex-end;margin-top:14px;">
                     <button type="button" class="btn btn-primary" id="btnGerarRelatorio" onclick="gerarRelatorioGerencial()">📊 Gerar relatório</button>
