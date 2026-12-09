@@ -797,38 +797,41 @@ th, td { border-bottom-color: #e8edf3; }
 .quick-nav .btn:first-child { background: var(--sia-primary); border-color: var(--sia-primary); color: #fff; }
 
 
-        /* Modo independente da aba Fornecedores */
-        body.modo-fornecedores { padding: 0; background: var(--page-bg, #f3f6fa); background-image: none; }
-        body.modo-fornecedores .container { width: 100%; max-width: none; margin: 0; padding: 0; }
+        /* Aba Fornecedores: página própria, não um modal dentro de outro módulo */
+        body.modo-fornecedores { padding: 0 !important; background: var(--page-bg, #f3f6fa) !important; background-image: none !important; }
+        body.modo-fornecedores .container { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
         body.modo-fornecedores .container > *:not(#modalFornecedores) { display: none !important; }
-        body.modo-fornecedores #modalFornecedores {
-            display: block !important; position: static; inset: auto; width: 100%;
-            min-height: 100vh; padding: 0; margin: 0; background: transparent;
-            backdrop-filter: none; z-index: auto; align-items: flex-start;
+        body.modo-fornecedores #modalFornecedores.fornecedores-page {
+            display: block !important; position: static !important; inset: auto !important;
+            width: 100% !important; min-height: 100vh; margin: 0 !important;
+            padding: 28px 32px !important; background: transparent !important;
+            backdrop-filter: none !important; z-index: auto !important;
         }
-        body.modo-fornecedores #modalFornecedores .modal-content {
-            box-sizing: border-box; display: block; width: 100% !important;
-            max-width: none !important; min-width: 0; max-height: none;
-            overflow: visible; margin: 0; padding: 28px 32px;
-            border: 0; border-radius: 0; box-shadow: none; background: transparent;
+        body.modo-fornecedores #modalFornecedores > .modal-content {
+            display: block !important; width: 100% !important; max-width: none !important;
+            min-width: 0 !important; max-height: none !important; height: auto !important;
+            margin: 0 !important; padding: 0 !important; overflow: visible !important;
+            border: 0 !important; border-radius: 0 !important;
+            box-shadow: none !important; background: transparent !important;
         }
-        body.modo-fornecedores #modalFornecedores .modal-content > div:first-child {
+        body.modo-fornecedores #modalFornecedores > .modal-content > div:first-child {
             justify-content: flex-start !important; margin-bottom: 22px !important;
         }
-        body.modo-fornecedores #modalFornecedores .modal-content > div:first-child h3 {
+        body.modo-fornecedores #modalFornecedores > .modal-content > div:first-child h3 {
             margin: 0; color: var(--sia-text, #1e293b); font-size: 1.35rem; font-weight: 700;
         }
-        body.modo-fornecedores #modalFornecedores .modal-content > div:first-child button,
-        body.modo-fornecedores #modalFornecedores .modal-content > div:last-child { display: none !important; }
+        body.modo-fornecedores #modalFornecedores > .modal-content > div:first-child button,
+        body.modo-fornecedores #modalFornecedores > .modal-content > div:last-child { display: none !important; }
         body.modo-fornecedores #fornecedorForm {
-            border: 1px solid var(--border); border-radius: 12px;
+            width: 100%; border: 1px solid var(--border); border-radius: 12px;
             box-shadow: 0 2px 8px rgba(20,36,58,.035);
         }
         body.modo-fornecedores #modalFornecedores table {
-            background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+            width: 100%; background: #fff; border: 1px solid var(--border);
+            border-radius: 10px; overflow: hidden;
         }
         @media (max-width: 700px) {
-            body.modo-fornecedores #modalFornecedores .modal-content { padding: 18px 14px; }
+            body.modo-fornecedores #modalFornecedores.fornecedores-page { padding: 18px 14px !important; }
         }
 
         /* Identidade visual alinhada ao portal principal */
@@ -1150,10 +1153,10 @@ th, td { border-bottom-color: #e8edf3; }
     <tbody id="afTableBody"></tbody>
 </table>
 
-</div>
+</section>
 
 <!-- Modais do Sistema -->
-<div id="modalFornecedores" class="modal">
+<section id="modalFornecedores" class="fornecedores-page">
     <div class="modal-content">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <h3>Cadastro de Fornecedores</h3>
@@ -1715,7 +1718,7 @@ restaurarSessaoAFs();
         try { await fetchFornecedores(); } catch(e) { console.error("Erro fornecedores:", e); }
         try { await fetchAfs(); } catch(e) { console.error("Erro AFs:", e); }
         try { await fetchAEsParaAF(); } catch(e) { console.error('Erro ao carregar AEs para vínculo:', e); }
-        if (document.body.classList.contains('modo-fornecedores')) document.getElementById('modalFornecedores').style.display = 'flex';
+        if (document.body.classList.contains('modo-fornecedores')) document.getElementById('modalFornecedores').style.display = 'block';
     }
 
     async function fetchConfig() {
