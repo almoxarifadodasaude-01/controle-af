@@ -1863,19 +1863,20 @@ restaurarSessaoAFs();
         resetFornForm();
     }
 
-    async function preencherVigenciaFornecedorAF() {
+    async function preencherVigenciaFornecedorAF(preservarExistente = false) {
         const nome = document.getElementById('fornecedor')?.value?.trim();
         const campo = document.getElementById('vigenciaAta');
         if (!campo || !nome) return;
         const { data, error } = await _supabase.from('fornecedores')
             .select('vigencia_contrato')
-            .eq('razao_social', nome)
+            .ilike('razao_social', nome)
             .maybeSingle();
         if (error) {
             console.warn('Não foi possível consultar a vigência do fornecedor:', error.message);
             return;
         }
-        campo.value = data?.vigencia_contrato || '';
+        // Ao vincular uma AE, não apaga a vigência que já veio dela se o cadastro do fornecedor estiver vazio.
+        campo.value = data?.vigencia_contrato || (preservarExistente ? campo.value : '');
     }
 
     async function fetchFornecedores() {
@@ -2390,7 +2391,7 @@ restaurarSessaoAFs();
         document.getElementById('valorTotal').value = Number(ae.valor_total || 0).toFixed(2);
         document.getElementById('prazoEntrega').value = ae.prazo_entrega || '';
         document.getElementById('vigenciaAta').value = ae.vigencia_ata || '';
-        await preencherVigenciaFornecedorAF();
+        await preencherVigenciaFornecedorAF(true);
         document.getElementById('produtosText').value = (itens || []).map(item =>
             item.descricao + ' — ' + Number(item.quantidade || 0).toLocaleString('pt-BR') + ' ' + (item.unidade || 'UN') +
             ' | Unitário: R$ ' + Number(item.valor_unitario || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) +
