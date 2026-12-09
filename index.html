@@ -956,12 +956,12 @@ th, td { border-bottom-color: #e8edf3; }
         <!-- MÓDULO 2: CONTROLE DE AFs INTEGRADO -->
         <section id="view-afs" class="module-view">
             <div class="iframe-container">
-                <iframe id="iframeAfs" data-src="afs.html?v=20261209-1212" title="Controle de AFs"></iframe>
+                <iframe id="iframeAfs" data-src="afs.html?v=20261209-1515" title="Controle de AFs"></iframe>
             </div>
         </section>
         <section id="view-fornecedores" class="module-view">
             <div class="iframe-container">
-                <iframe id="iframeFornecedores" data-src="afs.html?modo=fornecedores&v=20261209-1212" title="Cadastro de Fornecedores"></iframe>
+                <iframe id="iframeFornecedores" data-src="afs.html?modo=fornecedores&v=20261209-1515" title="Cadastro de Fornecedores"></iframe>
             </div>
         </section>
 
@@ -1608,12 +1608,13 @@ function abrirModulo(modulo) {
         const max = Math.max(1, ...meses.map(m => m.total));
         el('dashboardGraficoMensal').innerHTML = meses.map(m => '<div class="dash-month"><span class="dash-bar-value">' + fmt(m.total) + '</span><div class="dash-bar" title="' + fmt(m.total) + ' AE(s)" style="height:' + Math.max(3, m.total ? Math.round(m.total / max * 150) : 3) + 'px"></div><span class="dash-month-label">' + escapeHtml(m.label) + '</span></div>').join('');
 
+        const statusNormalizado = a => String(statusAF(a)).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
         const situacoes = [
-            { nome: 'Em aberto / Regular', cor: '#0ea5e9', n: afs.filter(a => statusAF(a) === 'Regular').length },
-            { nome: 'Entrega parcial', cor: '#d97706', n: afs.filter(a => statusAF(a) === 'Entrega Parcial').length },
-            { nome: 'Entregue', cor: '#16a34a', n: afs.filter(a => statusAF(a) === 'Entregue').length },
-            { nome: 'Saldo cancelado', cor: '#64748b', n: afs.filter(a => statusAF(a) === 'Saldo Cancelado').length },
-            { nome: 'Com sanção / notificação', cor: '#dc2626', n: afs.filter(a => ['Notificado','Advertido','Multado','Suspenso','Suspensa'].includes(statusAF(a))).length }
+            { nome: 'Em aberto / Regular', cor: '#0ea5e9', n: afs.filter(a => statusNormalizado(a) === 'regular').length },
+            { nome: 'Entrega parcial', cor: '#d97706', n: afs.filter(a => statusNormalizado(a) === 'entrega parcial').length },
+            { nome: 'Entregue', cor: '#16a34a', n: afs.filter(a => statusNormalizado(a) === 'entregue').length },
+            { nome: 'Saldo cancelado', cor: '#64748b', n: afs.filter(a => statusNormalizado(a) === 'saldo cancelado').length },
+            { nome: 'Outras situações / sanções', cor: '#dc2626', n: afs.filter(a => !['regular','entrega parcial','entregue','saldo cancelado'].includes(statusNormalizado(a))).length }
         ];
         el('dashboardStatus').innerHTML = situacoes.map(x => {
             const pct = afs.length ? Math.round(x.n / afs.length * 100) : 0;
@@ -1633,7 +1634,11 @@ function abrirModulo(modulo) {
             return '<div class="dash-attention-item"><div><strong>' + escapeHtml(a.numero_ae || 'AE sem número') + '</strong><small>' + escapeHtml(a.fornecedor || 'Fornecedor não informado') + '</small></div><div style="text-align:right"><small>' + data + '</small><div style="margin-top:4px;font-weight:700">' + moeda(a.valor_total) + '</div></div></div>';
         }).join('') : '<div class="dash-empty">Ainda não há AEs cadastradas.</div>';
 
-        const recentesAF = afs.slice().sort((a,b) => String(dataAF(b) || '').localeCompare(String(dataAF(a) || ''))).slice(0,5);
+        const recentesAF = afs.slice().sort((a,b) => {
+            const da = dataAF(a), db = dataAF(b);
+            if (da && db) return String(db).localeCompare(String(da));
+            return Number(b.id || 0) - Number(a.id || 0);
+        }).slice(0,5);
         el('dashboardAfsRecentes').innerHTML = recentesAF.length ? recentesAF.map(a => {
             const raw = dataAF(a);
             const data = raw ? new Date(String(raw).slice(0,10) + 'T12:00:00').toLocaleDateString('pt-BR') : 'Data não informada';
