@@ -808,6 +808,10 @@ th, td { border-bottom-color: #e8edf3; }
                     <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.5h7l5 5V20a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5V9h5M8.5 13h7M8.5 17h5"/></svg></span>
                     <span class="hide-collapsed">Controle de AFs</span>
                 </button>
+                <button type="button" id="btn-mod-fornecedores" class="nav-btn" onclick="abrirModulo('fornecedores')">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="7.5" r="3.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 6.8M18 15h1a3 3 0 0 1 3 3v2"/></svg></span>
+                    <span class="hide-collapsed">Fornecedores</span>
+                </button>
             </div>
         </div>
 
@@ -938,6 +942,11 @@ th, td { border-bottom-color: #e8edf3; }
         <section id="view-afs" class="module-view">
             <div class="iframe-container">
                 <iframe id="iframeAfs" data-src="afs.html" title="Controle de AFs"></iframe>
+            </div>
+        </section>
+        <section id="view-fornecedores" class="module-view">
+            <div class="iframe-container">
+                <iframe id="iframeFornecedores" data-src="afs.html?modo=fornecedores" title="Cadastro de Fornecedores"></iframe>
             </div>
         </section>
 
@@ -1368,6 +1377,13 @@ function abrirModulo(modulo) {
             iframe.dataset.carregado = 'true';
         }
     }
+    if (modulo === 'fornecedores') {
+        const iframe = document.getElementById('iframeFornecedores');
+        if (iframe && !iframe.dataset.carregado) {
+            iframe.src = iframe.dataset.src + '&v=20261209-fornecedores';
+            iframe.dataset.carregado = 'true';
+        }
+    }
 
     if (view) view.classList.add('active');
     if (btn) btn.classList.add('active');
@@ -1376,6 +1392,7 @@ function abrirModulo(modulo) {
         dashboard: ['Visão Geral do SIA-Saúde', 'Painel gerencial do Almoxarifado da Saúde de Avaré'],
         compras: ['Compras, AEs & Pedidos', 'Cadastro de autorizações de empenho, solicitações, entregas e saldos'],
         afs: ['Controle Interno de AFs', 'Autorizações de Fornecimento, empenhos, cobranças e vigências'],
+        fornecedores: ['Fornecedores', 'Cadastro, contatos e vigência de contratos e atas'],
         historico: ['Histórico de Movimentações', 'Rastreabilidade das inclusões, alterações e exclusões de pedidos'],
         relatorios: ['Relatórios Gerenciais', 'Indicadores e consultas gerenciais de compras e entregas'],
         personalizacao: ['Minha personalização', 'Preferências visuais individuais da sua conta']
