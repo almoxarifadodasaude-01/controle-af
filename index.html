@@ -1569,14 +1569,26 @@ function abrirModulo(modulo) {
         const moeda = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const dataAE = a => a.data_emissao || a.created_at || a.createdat || null;
         const dataAF = a => a.created_at || a.data_cadastro || a.dataCadastro || null;
-        const normalizarStatusDashboard = valor => String(valor || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim().toLowerCase();
+        const normalizarStatusDashboard = valor => String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+        const obterParciaisDashboard = a => {
+            const valor = a.parciais ?? a.entregas_parciais ?? a.entregasParciais ?? [];
+            if (Array.isArray(valor)) return valor;
+            if (typeof valor === 'string' && valor.trim()) {
+                try {
+                    const convertido = JSON.parse(valor);
+                    return Array.isArray(convertido) ? convertido : [];
+                } catch (_) { return []; }
+            }
+            return [];
+        };
         const statusAF = a => {
-            const statusOriginal = a.statussancao || a.statusSancao || 'Regular';
+            const statusOriginal = a.statussancao || a.statusSancao || a.status_sancao || a.status || 'Regular';
             const statusNormalizado = normalizarStatusDashboard(statusOriginal);
-            // Entregas parciais registradas são a fonte mais confiável para identificar recebimento.
-            // Preserva os estados finais.
+            // Estados finais têm prioridade; qualquer evidência de recebimento parcial
+            // classifica a AF como parcial, mesmo que o campo de status esteja desatualizado.
             if (['entregue', 'saldo cancelado'].includes(statusNormalizado)) return statusOriginal;
-            if (Array.isArray(a.parciais) && a.parciais.length > 0) return 'Entrega Parcial';
+            const parciais = obterParciaisDashboard(a);
+            if (statusNormalizado.includes('parcial') || parciais.length > 0) return 'Entrega Parcial';
             return statusOriginal;
         };
         const encerrada = a => ['entregue', 'saldo cancelado'].includes(normalizarStatusDashboard(statusAF(a)));
