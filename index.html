@@ -2153,7 +2153,7 @@ ${texto.slice(0,24000)}`;
             document.getElementById('aeFornecedor').value = dados.fornecedor || '';
             document.getElementById('aeDataEmissao').value = dataISOAE(dados.data_emissao);
             document.getElementById('aeVigenciaAta').value = dataISOAE(dados.vigencia_ata);
-            await preencherVigenciaAEFornecedor();
+            await preencherVigenciaAEFornecedor(true);
             document.getElementById('aeItensBody').innerHTML = '';
             (dados.itens || []).forEach(item => adicionarItemAE(item));
             if (!(dados.itens || []).length) adicionarItemAE();
@@ -2242,19 +2242,20 @@ ${texto.slice(0,24000)}`;
             btn.disabled = false; btn.textContent = ' Salvar AE';
         }
     }
-    async function preencherVigenciaAEFornecedor() {
+    async function preencherVigenciaAEFornecedor(preservarExistente = false) {
         const nome = document.getElementById('aeFornecedor')?.value?.trim();
         const campo = document.getElementById('aeVigenciaAta');
         if (!nome || !campo) return;
         const { data, error } = await _supabase.from('fornecedores')
             .select('vigencia_contrato')
-            .eq('razao_social', nome)
+            .ilike('razao_social', nome)
             .maybeSingle();
         if (error) {
             console.warn('Não foi possível consultar a vigência do fornecedor:', error.message);
             return;
         }
-        campo.value = data?.vigencia_contrato || '';
+        // Prioriza a vigência cadastrada no fornecedor; se estiver vazia, mantém a data extraída do PDF quando solicitado.
+        campo.value = data?.vigencia_contrato || (preservarExistente ? campo.value : '');
     }
 
     async function carregarFornecedoresAE() {
