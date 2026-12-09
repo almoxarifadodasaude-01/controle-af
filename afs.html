@@ -965,7 +965,7 @@ th, td { border-bottom-color: #e8edf3; }
             </div>
             <div>
                 <label>Fornecedor (Sugestão da agenda)</label>
-                <input type="text" id="fornecedor" list="fornecedoresDatalist" required placeholder="Razão Social ou Nome Fantasia">
+                <input type="text" id="fornecedor" list="fornecedoresDatalist" required placeholder="Razão Social ou Nome Fantasia" onchange="preencherVigenciaFornecedorAF()">
                 <datalist id="fornecedoresDatalist"></datalist>
             </div>
             <div>
@@ -1154,6 +1154,10 @@ th, td { border-bottom-color: #e8edf3; }
                     <label>Observações / Insumos Principais</label>
                     <input type="text" id="fornObs" placeholder="Ex: Medicamentos básicos, prazo bom">
                 </div>
+                <div>
+                    <label>Vigência do Contrato / ATA</label>
+                    <input type="date" id="fornVigenciaContrato">
+                </div>
             </div>
             <div style="display:flex; gap:10px; margin-top:10px;">
                 <button type="submit" class="btn btn-success" id="btnSalvarForn">Salvar Fornecedor</button>
@@ -1173,6 +1177,7 @@ th, td { border-bottom-color: #e8edf3; }
                         <th>Contato</th>
                         <th>Canais Diretos</th>
                         <th>Observações</th>
+                        <th>Vigência</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
@@ -1740,6 +1745,21 @@ restaurarSessaoAFs();
         resetFornForm();
     }
 
+    async function preencherVigenciaFornecedorAF() {
+        const nome = document.getElementById('fornecedor')?.value?.trim();
+        const campo = document.getElementById('vigenciaAta');
+        if (!campo || !nome) return;
+        const { data, error } = await _supabase.from('fornecedores')
+            .select('vigencia_contrato')
+            .eq('razao_social', nome)
+            .maybeSingle();
+        if (error) {
+            console.warn('Não foi possível consultar a vigência do fornecedor:', error.message);
+            return;
+        }
+        campo.value = data?.vigencia_contrato || '';
+    }
+
     async function fetchFornecedores() {
         const { data, error } = await _supabase
             .from('fornecedores')
@@ -1781,7 +1801,7 @@ restaurarSessaoAFs();
         );
 
         if (filtrados.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">Nenhum fornecedor encontrado.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:18px;">Nenhum fornecedor encontrado.</td></tr>';
             return;
         }
 
@@ -1814,6 +1834,7 @@ restaurarSessaoAFs();
                         ${emailsHtml !== '-' ? emailsHtml : (f.telefone ? '' : '-')}
                     </td>
                     <td><small>${escapeHtml(f.observacoes || '-')}</small></td>
+                    <td>${f.vigencia_contrato ? formatDate(f.vigencia_contrato) : '-'}</td>
                     <td style="white-space:nowrap;">
                         <button type="button" class="btn btn-edit btn-mini" title="Editar Contato" onclick="editFornecedor(${f.id})"></button>
                         <button type="button" class="btn-delete btn-mini" title="Excluir Contato" onclick="deleteFornecedor(${f.id})"></button>
@@ -1840,6 +1861,7 @@ restaurarSessaoAFs();
         document.getElementById('fornTelefone').value = f.telefone || '';
         document.getElementById('fornEmail').value = f.email || '';
         document.getElementById('fornObs').value = f.observacoes || '';
+        document.getElementById('fornVigenciaContrato').value = f.vigencia_contrato || '';
 
         document.getElementById('btnSalvarForn').innerText = 'Atualizar Fornecedor';
         document.getElementById('btnCancelForn').style.display = 'inline-flex';
@@ -1854,7 +1876,8 @@ restaurarSessaoAFs();
             contato_nome: document.getElementById('fornContato').value.trim() || null,
             telefone: document.getElementById('fornTelefone').value.trim() || null,
             email: document.getElementById('fornEmail').value.trim() || null,
-            observacoes: document.getElementById('fornObs').value.trim() || null
+            observacoes: document.getElementById('fornObs').value.trim() || null,
+            vigencia_contrato: document.getElementById('fornVigenciaContrato').value || null
         };
 
         let res;
@@ -2247,6 +2270,7 @@ restaurarSessaoAFs();
         document.getElementById('valorTotal').value = Number(ae.valor_total || 0).toFixed(2);
         document.getElementById('prazoEntrega').value = ae.prazo_entrega || '';
         document.getElementById('vigenciaAta').value = ae.vigencia_ata || '';
+        await preencherVigenciaFornecedorAF();
         document.getElementById('produtosText').value = (itens || []).map(item =>
             item.descricao + ' — ' + Number(item.quantidade || 0).toLocaleString('pt-BR') + ' ' + (item.unidade || 'UN') +
             ' | Unitário: R$ ' + Number(item.valor_unitario || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) +
