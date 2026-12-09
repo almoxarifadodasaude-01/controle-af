@@ -797,6 +797,42 @@ th, td { border-bottom-color: #e8edf3; }
 .quick-nav .btn:first-child { background: var(--sia-primary); border-color: var(--sia-primary); color: #fff; }
 
 
+        /* Acompanhamento de AFs em uma faixa ampla abaixo dos dados principais */
+        #mainTable { border-collapse: separate; border-spacing: 0 7px; }
+        #mainTable thead th { vertical-align: middle; }
+        #mainTable tbody > tr:not(.af-detalhes-row) > td { border-bottom: 0; }
+        #mainTable tbody > tr.af-detalhes-row > td {
+            padding: 0 12px 14px; border-bottom: 1px solid #e4ebf2;
+            background: inherit;
+        }
+        .af-detalhes-grid {
+            display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+            gap: 14px; width: 100%; align-items: stretch;
+        }
+        .af-detalhe-parciais, .af-detalhe-cobrancas, .af-detalhe-observacoes {
+            min-width: 0; padding: 10px 12px; border: 1px solid #e1e8f0;
+            border-radius: 9px; background: rgba(255,255,255,.72);
+        }
+        .af-detalhe-parciais { min-height: 92px; }
+        .af-detalhe-lateral { display: grid; grid-template-rows: auto auto; gap: 8px; min-width: 0; }
+        .af-detalhe-cobrancas { border-color: #b9e4ce; background: #f3fbf6; }
+        .af-detalhe-observacoes { border-color: #b9dff1; background: #f2f9fd; font-size: .78rem; color: #40536a; overflow-wrap: anywhere; }
+        .af-detalhe-titulo { margin-bottom: 7px; font-size: .76rem; font-weight: 750; color: #40536a; text-transform: uppercase; letter-spacing: .025em; }
+        .af-detalhe-acoes, .af-detalhe-cabecalho { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .af-detalhe-cabecalho { justify-content: space-between; margin-bottom: 7px; }
+        .af-detalhe-cabecalho .af-detalhe-titulo { margin: 0; }
+        .af-detalhe-parciais .history-list, .af-detalhe-cobrancas .history-list { margin-top: 8px; max-height: 115px; overflow-y: auto; }
+        .af-sem-registro { margin-top: 5px; color: #8492a3; font-size: .75rem; }
+        .af-motivo-cancelamento { margin-top: 7px; color: #bd3d45; font-size: .75rem; }
+        #mainTable .af-detalhes-row .history-list { background: rgba(255,255,255,.8); }
+        @media (max-width: 1100px) {
+            .af-detalhes-grid { grid-template-columns: minmax(0, 1fr) minmax(280px, .9fr); }
+        }
+        @media (max-width: 760px) {
+            .af-detalhes-grid { grid-template-columns: 1fr; }
+            .af-detalhe-lateral { grid-template-columns: 1fr; }
+        }
+
         /* Botões de ação da tabela de fornecedores */
         body.modo-fornecedores .fornecedor-acoes { width: 150px; min-width: 150px; white-space: nowrap; vertical-align: middle; }
         body.modo-fornecedores .fornecedor-acoes-grupo { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
@@ -1161,9 +1197,8 @@ th, td { border-bottom-color: #e8edf3; }
             <th>Valores (R$)</th>
             <th>Vigência Ata</th>
             <th>Prazo Entrega / Alerta</th>
-            <th>Entregas Parciais / Saldo</th>
-            <th>Histórico & Cobranças</th>
-            <th>Situação & Obs Sanção</th>
+            <th colspan="2">Acompanhamento de Entregas e Cobranças</th>
+            <th>Situação</th>
             <th class="no-print">Ações</th>
         </tr>
     </thead>
@@ -2923,17 +2958,8 @@ restaurarSessaoAFs();
                     ${vigenciaVencida ? '<br><span class="badge-vigencia-vencida"> VIGÊNCIA VENCIDA</span>' : ''}
                 </td>
                 <td>${formatDate(dtPrazoStr)}${prazoBadgeHtml}</td>
-                <td>
-                    <button class="btn btn-parcial no-print" onclick="openModalParcial(${af.id}, -1)"> + Reg. Parcial</button>
-                    ${valPendente > 0 ? `<button class="btn btn-cancelar no-print" style="margin-top:2px;" onclick="openModalCancelarSaldo(${af.id})"> Canc. Saldo</button>` : ''}
-                    ${parciaisHtml ? `<div class="history-list">${parciaisHtml}</div>` : ''}
-                    ${af.mot_cancelamento_saldo ? `<div style="font-size:0.75rem; color:#ef4444; margin-top:2px;"><b>Cancelado:</b> ${af.mot_cancelamento_saldo}</div>` : ''}
-                </td>
-                <td>
-                    <button class="btn btn-cobranca no-print" onclick="openModalCobranca(${af.id})"> Cobrar (${af.cobrancas ? af.cobrancas.length : 0})</button>
-                    ${cobrancasHtml ? `<div class="history-list">${cobrancasHtml}</div>` : ''}
-                    ${af.observacoes ? `<div style="font-size:0.75rem; color:#475569; margin-top:4px;"><b>Obs:</b> ${escapeHtml(af.observacoes)}</div>` : ''}
-                </td>
+                <td class="af-acompanhamento-vazio"></td>
+                <td class="af-acompanhamento-vazio"></td>
                 <td>
                     <select onchange="tratarMudancaStatusSelect(${af.id}, this.value)" style="width: auto; font-weight: bold;">
                         <option value="Regular" ${currentStatus === 'Regular' ? 'selected' : ''}>Regular</option>
@@ -2958,6 +2984,38 @@ restaurarSessaoAFs();
                 </td>
             `;
             tbody.appendChild(tr);
+
+            const detalhes = document.createElement('tr');
+            detalhes.className = 'af-detalhes-row';
+            detalhes.innerHTML = `
+                <td colspan="10">
+                    <div class="af-detalhes-grid">
+                        <section class="af-detalhe-parciais">
+                            <div class="af-detalhe-titulo">Entregas parciais e saldo</div>
+                            <div class="af-detalhe-acoes">
+                                <button class="btn btn-parcial no-print" onclick="openModalParcial(${af.id}, -1)">+ Registrar entrega</button>
+                                ${valPendente > 0 ? `<button class="btn btn-cancelar no-print" onclick="openModalCancelarSaldo(${af.id})">Cancelar saldo</button>` : ''}
+                            </div>
+                            ${parciaisHtml ? `<div class="history-list">${parciaisHtml}</div>` : '<div class="af-sem-registro">Nenhuma entrega parcial registrada.</div>'}
+                            ${af.mot_cancelamento_saldo ? `<div class="af-motivo-cancelamento"><b>Saldo cancelado:</b> ${escapeHtml(af.mot_cancelamento_saldo)}</div>` : ''}
+                        </section>
+                        <div class="af-detalhe-lateral">
+                            <section class="af-detalhe-cobrancas">
+                                <div class="af-detalhe-cabecalho">
+                                    <div class="af-detalhe-titulo">Cobranças</div>
+                                    <button class="btn btn-cobranca no-print" onclick="openModalCobranca(${af.id})">Registrar cobrança (${af.cobrancas ? af.cobrancas.length : 0})</button>
+                                </div>
+                                ${cobrancasHtml ? `<div class="history-list">${cobrancasHtml}</div>` : '<div class="af-sem-registro">Nenhuma cobrança registrada.</div>'}
+                            </section>
+                            <section class="af-detalhe-observacoes">
+                                <div class="af-detalhe-titulo">Observações</div>
+                                <div>${af.observacoes ? escapeHtml(af.observacoes) : 'Nenhuma observação cadastrada.'}</div>
+                            </section>
+                        </div>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(detalhes);
         });
     }
 
