@@ -869,18 +869,24 @@ th, td { border-bottom-color: #e8edf3; }
 
 
 <section id="view-dashboard" class="module-view active">
- <div class="dash-welcome"><div><h2>Visão Geral do Almoxarifado</h2><p>Acompanhe indicadores, movimentações e pontos de atenção.</p></div><div class="dash-date" id="dashboardAtualizado">Atualizado agora</div></div>
+ <div class="dash-welcome"><div><h2>Visão Geral do Almoxarifado</h2><p>Painel integrado de compras, autorizações de empenho e fornecimento.</p></div><div class="dash-date" id="dashboardAtualizado">Atualizado agora</div></div>
  <div class="kpi-grid">
   <div class="kpi-card blue" onclick="abrirModulo('compras')"><div class="kpi-label">Total de AEs</div><div class="kpi-val" id="dashTotalPedidos">—</div><div class="kpi-sub">Autorizações cadastradas</div></div>
-  <div class="kpi-card amber" onclick="abrirModulo('compras');filtrarStatusRapido('ATIVOS')"><div class="kpi-label">AEs sem AF vinculada</div><div class="kpi-val" id="dashPedidosAbertos">—</div><div class="kpi-sub">Aguardando associação com AF</div></div>
-  <div class="kpi-card purple" onclick="abrirModulo('compras');filtrarStatusRapido('Entrega Parcial')"><div class="kpi-label">AFs com entregas parciais</div><div class="kpi-val" id="dashParciais">—</div><div class="kpi-sub">Com recebimentos registrados</div></div>
-  <div class="kpi-card green" onclick="abrirModulo('afs')"><div class="kpi-label">AFs cadastradas</div><div class="kpi-val" id="dashTotalAfs">—</div><div class="kpi-sub">Registros no controle de AFs</div></div>
-  <div class="kpi-card red" onclick="abrirModulo('compras');filtrarStatusRapido('ATIVOS')"><div class="kpi-label">Valor total das AEs</div><div class="kpi-val" id="dashSaldoPendente">—</div><div class="kpi-sub">Soma dos valores autorizados</div></div>
+  <div class="kpi-card amber" onclick="abrirModulo('compras')"><div class="kpi-label">AEs sem AF vinculada</div><div class="kpi-val" id="dashPedidosAbertos">—</div><div class="kpi-sub">Aguardando emissão da AF</div></div>
+  <div class="kpi-card green" onclick="abrirModulo('afs')"><div class="kpi-label">Total de AFs</div><div class="kpi-val" id="dashTotalAfs">—</div><div class="kpi-sub">Autorizações de fornecimento</div></div>
+  <div class="kpi-card purple" onclick="abrirModulo('afs')"><div class="kpi-label">AFs em aberto</div><div class="kpi-val" id="dashAfsAbertas">—</div><div class="kpi-sub">Aguardando conclusão da entrega</div></div>
+  <div class="kpi-card red" onclick="abrirModulo('afs')"><div class="kpi-label">AFs atrasadas</div><div class="kpi-val" id="dashAfsAtrasadas">—</div><div class="kpi-sub">Prazo de entrega ultrapassado</div></div>
+  <div class="kpi-card amber" onclick="abrirModulo('afs')"><div class="kpi-label">Saldo pendente das AFs</div><div class="kpi-val" id="dashSaldoPendenteAF">—</div><div class="kpi-sub">Valor ainda não entregue/cancelado</div></div>
  </div>
- <div class="dash-grid"><div class="dash-panel"><h3>Evolução das AEs</h3><p class="panel-sub">Autorizações cadastradas nos últimos seis meses.</p><div id="dashboardGraficoMensal" class="dash-chart"><div class="dash-empty">Carregando...</div></div></div>
- <div class="dash-panel"><h3>AFs por situação</h3><p class="panel-sub">Distribuição das autorizações de fornecimento.</p><div id="dashboardStatus" class="dash-status-list"><div class="dash-empty">Carregando...</div></div></div></div>
- <div class="dash-grid"><div class="dash-panel"><h3>Pontos de atenção</h3><p class="panel-sub">AEs ainda sem AF vinculada.</p><div id="dashboardAtencao" class="dash-attention"><div class="dash-empty">Carregando...</div></div></div>
- <div class="dash-panel"><h3>AEs recentes</h3><p class="panel-sub">Últimas autorizações cadastradas.</p><div id="dashboardRecentes" class="dash-attention"><div class="dash-empty">Carregando...</div></div></div></div>
+ <div class="dash-grid">
+  <div class="dash-panel"><h3>Evolução das AEs</h3><p class="panel-sub">Autorizações de empenho cadastradas nos últimos seis meses.</p><div id="dashboardGraficoMensal" class="dash-chart"><div class="dash-empty">Carregando...</div></div></div>
+  <div class="dash-panel"><h3>AFs por situação</h3><p class="panel-sub">Situação atual das autorizações de fornecimento.</p><div id="dashboardStatus" class="dash-status-list"><div class="dash-empty">Carregando...</div></div></div>
+ </div>
+ <div class="dash-grid">
+  <div class="dash-panel"><h3>Pontos de atenção</h3><p class="panel-sub">Pendências de AEs e prazos de entrega das AFs.</p><div id="dashboardAtencao" class="dash-attention"><div class="dash-empty">Carregando...</div></div></div>
+  <div class="dash-panel"><h3>AEs recentes</h3><p class="panel-sub">Últimas autorizações de empenho cadastradas.</p><div id="dashboardRecentes" class="dash-attention"><div class="dash-empty">Carregando...</div></div></div>
+ </div>
+ <div class="dash-panel"><h3>AFs recentes</h3><p class="panel-sub">Últimas autorizações de fornecimento incluídas no controle.</p><div id="dashboardAfsRecentes" class="dash-attention"><div class="dash-empty">Carregando...</div></div></div>
  <div class="dash-panel"><h3>Acesso rápido</h3><p class="panel-sub">Acesse diretamente as principais áreas do SIA-Saúde.</p><div class="dash-shortcuts">
   <button class="dash-shortcut" onclick="abrirModulo('compras')"><span></span><b>Compras & Pedidos</b><small>Solicitações e entregas</small></button>
   <button class="dash-shortcut" onclick="abrirModulo('afs')"><span></span><b>Controle de AFs</b><small>Autorizações de fornecimento</small></button>
@@ -1557,21 +1563,35 @@ function abrirModulo(modulo) {
     function renderizarDashboard() {
         const el = id => document.getElementById(id);
         if (!el('dashboardGraficoMensal')) return;
-
         const aes = Array.isArray(aeList) ? aeList : [];
         const afs = Array.isArray(afsList) ? afsList : [];
         const fmt = n => Number(n || 0).toLocaleString('pt-BR');
         const moeda = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const dataAE = a => a.data_emissao || a.created_at || a.createdat || null;
+        const dataAF = a => a.created_at || a.data_cadastro || a.dataCadastro || null;
+        const statusAF = a => a.statussancao || a.statusSancao || 'Regular';
+        const encerrada = a => ['Entregue', 'Saldo Cancelado'].includes(statusAF(a));
+        const diasAtePrazo = a => {
+            const prazo = a.prazoentrega || a.prazoEntrega;
+            if (!prazo) return null;
+            const data = new Date(String(prazo).slice(0,10) + 'T00:00:00');
+            const hoje = new Date(); hoje.setHours(0,0,0,0);
+            return Math.ceil((data - hoje) / 86400000);
+        };
+        const totalAF = a => Number(a.valortotal || a.valorTotal || 0);
+        const entregueAF = a => (Array.isArray(a.parciais) ? a.parciais : []).reduce((s,p) => s + Number(p.valor || 0), 0);
+        const saldoAF = a => Math.max(0, totalAF(a) - entregueAF(a) - Number(a.saldo_cancelado || 0));
         const afsPorAe = new Set(afs.map(a => String(a.ae_id || '')).filter(Boolean));
         const aesSemAf = aes.filter(a => !afsPorAe.has(String(a.id)));
-        const valorTotal = aes.reduce((s, a) => s + Number(a.valor_total || 0), 0);
-
+        const afsAbertas = afs.filter(a => !encerrada(a));
+        const afsAtrasadas = afsAbertas.filter(a => diasAtePrazo(a) !== null && diasAtePrazo(a) < 0);
+        const saldoPendente = afsAbertas.reduce((s,a) => s + saldoAF(a), 0);
         el('dashTotalPedidos').textContent = fmt(aes.length);
         el('dashPedidosAbertos').textContent = fmt(aesSemAf.length);
-        el('dashParciais').textContent = fmt(afs.filter(a => Array.isArray(a.parciais) && a.parciais.length > 0).length);
         el('dashTotalAfs').textContent = fmt(afs.length);
-        el('dashSaldoPendente').textContent = moeda(valorTotal);
+        el('dashAfsAbertas').textContent = fmt(afsAbertas.length);
+        el('dashAfsAtrasadas').textContent = fmt(afsAtrasadas.length);
+        el('dashSaldoPendenteAF').textContent = moeda(saldoPendente);
         el('dashboardAtualizado').textContent = 'Atualizado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
         const hoje = new Date(), meses = [];
@@ -1582,37 +1602,43 @@ function abrirModulo(modulo) {
         aes.forEach(a => {
             const raw = dataAE(a);
             if (!raw) return;
-            const key = String(raw).slice(0, 7);
-            const m = meses.find(x => x.key === key);
+            const m = meses.find(x => x.key === String(raw).slice(0,7));
             if (m) m.total++;
         });
         const max = Math.max(1, ...meses.map(m => m.total));
         el('dashboardGraficoMensal').innerHTML = meses.map(m => '<div class="dash-month"><span class="dash-bar-value">' + fmt(m.total) + '</span><div class="dash-bar" title="' + fmt(m.total) + ' AE(s)" style="height:' + Math.max(3, m.total ? Math.round(m.total / max * 150) : 3) + 'px"></div><span class="dash-month-label">' + escapeHtml(m.label) + '</span></div>').join('');
 
-        const estados = ['Regular', 'Notificada', 'Advertência', 'Suspensa', 'Concluída', 'Outros'];
-        const cores = ['#0ea5e9', '#8b5cf6', '#d97706', '#dc2626', '#16a34a', '#94a3b8'];
-        const contagens = estados.map((nome, i) => {
-            const n = afs.filter(a => {
-                const st = String(a.statussancao || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-                if (nome === 'Outros') return !['regular','notificada','advertencia','suspensa','concluida'].includes(st);
-                return st === nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-            }).length;
-            return { nome, cor: cores[i], n };
-        });
-        el('dashboardStatus').innerHTML = contagens.map(x => {
+        const situacoes = [
+            { nome: 'Em aberto / Regular', cor: '#0ea5e9', n: afs.filter(a => statusAF(a) === 'Regular').length },
+            { nome: 'Entrega parcial', cor: '#d97706', n: afs.filter(a => statusAF(a) === 'Entrega Parcial').length },
+            { nome: 'Entregue', cor: '#16a34a', n: afs.filter(a => statusAF(a) === 'Entregue').length },
+            { nome: 'Saldo cancelado', cor: '#64748b', n: afs.filter(a => statusAF(a) === 'Saldo Cancelado').length },
+            { nome: 'Com sanção / notificação', cor: '#dc2626', n: afs.filter(a => ['Notificado','Advertido','Multado','Suspenso','Suspensa'].includes(statusAF(a))).length }
+        ];
+        el('dashboardStatus').innerHTML = situacoes.map(x => {
             const pct = afs.length ? Math.round(x.n / afs.length * 100) : 0;
             return '<div><div class="dash-status-head"><span>' + escapeHtml(x.nome) + '</span><strong>' + fmt(x.n) + ' <small style="color:var(--muted);font-weight:500">(' + pct + '%)</small></strong></div><div class="dash-track"><span style="width:' + pct + '%;background:' + x.cor + '"></span></div></div>';
         }).join('');
 
-        const atencao = aesSemAf.slice(0, 5);
-        el('dashboardAtencao').innerHTML = atencao.length ? atencao.map(a => '<div class="dash-attention-item"><div><strong>' + escapeHtml(a.numero_ae || 'AE sem número') + '</strong><small>' + escapeHtml(a.fornecedor || 'Fornecedor não informado') + '</small></div><div style="text-align:right"><span class="badge badge-wait">Sem AF vinculada</span></div></div>').join('') : '<div class="dash-empty">Todas as AEs possuem AF vinculada ou não há AEs cadastradas.</div>';
+        const alertas = [];
+        aesSemAf.slice(0,3).forEach(a => alertas.push({ titulo: 'AE ' + (a.numero_ae || 'sem número'), detalhe: (a.fornecedor || 'Fornecedor não informado') + ' • aguardando AF', tipo: 'AE' }));
+        afsAtrasadas.slice().sort((a,b) => diasAtePrazo(a)-diasAtePrazo(b)).slice(0,5).forEach(a => alertas.push({ titulo: 'AF ' + (a.numaf || a.numAf || 'sem número'), detalhe: (a.fornecedor || 'Fornecedor não informado') + ' • atrasada há ' + Math.abs(diasAtePrazo(a)) + ' dia(s)', tipo: 'AF' }));
+        afsAbertas.filter(a => { const d = diasAtePrazo(a); return d !== null && d >= 0 && d <= 3; }).slice(0,3).forEach(a => alertas.push({ titulo: 'AF ' + (a.numaf || a.numAf || 'sem número'), detalhe: (a.fornecedor || 'Fornecedor não informado') + ' • prazo em ' + diasAtePrazo(a) + ' dia(s)', tipo: 'AF' }));
+        el('dashboardAtencao').innerHTML = alertas.length ? alertas.slice(0,8).map(a => '<div class="dash-attention-item"><div><strong>' + escapeHtml(a.titulo) + '</strong><small>' + escapeHtml(a.detalhe) + '</small></div><span class="badge ' + (a.detalhe.includes('atrasada') ? 'badge-cancel' : 'badge-wait') + '">' + a.tipo + '</span></div>').join('') : '<div class="dash-empty">Nenhuma pendência crítica de AE ou AF encontrada.</div>';
 
-        const recentes = aes.slice().sort((a, b) => String(dataAE(b) || '').localeCompare(String(dataAE(a) || ''))).slice(0, 5);
+        const recentes = aes.slice().sort((a,b) => String(dataAE(b) || '').localeCompare(String(dataAE(a) || ''))).slice(0,5);
         el('dashboardRecentes').innerHTML = recentes.length ? recentes.map(a => {
             const raw = dataAE(a);
-            const data = raw ? new Date(String(raw).slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR') : 'Data não informada';
+            const data = raw ? new Date(String(raw).slice(0,10) + 'T12:00:00').toLocaleDateString('pt-BR') : 'Data não informada';
             return '<div class="dash-attention-item"><div><strong>' + escapeHtml(a.numero_ae || 'AE sem número') + '</strong><small>' + escapeHtml(a.fornecedor || 'Fornecedor não informado') + '</small></div><div style="text-align:right"><small>' + data + '</small><div style="margin-top:4px;font-weight:700">' + moeda(a.valor_total) + '</div></div></div>';
         }).join('') : '<div class="dash-empty">Ainda não há AEs cadastradas.</div>';
+
+        const recentesAF = afs.slice().sort((a,b) => String(dataAF(b) || '').localeCompare(String(dataAF(a) || ''))).slice(0,5);
+        el('dashboardAfsRecentes').innerHTML = recentesAF.length ? recentesAF.map(a => {
+            const raw = dataAF(a);
+            const data = raw ? new Date(String(raw).slice(0,10) + 'T12:00:00').toLocaleDateString('pt-BR') : 'Data não informada';
+            return '<div class="dash-attention-item"><div><strong>AF ' + escapeHtml(a.numaf || a.numAf || 'sem número') + '</strong><small>' + escapeHtml(a.fornecedor || 'Fornecedor não informado') + ' • ' + escapeHtml(statusAF(a)) + '</small></div><div style="text-align:right"><small>' + data + '</small><div style="margin-top:4px;font-weight:700">' + moeda(totalAF(a)) + '</div></div></div>';
+        }).join('') : '<div class="dash-empty">Ainda não há AFs cadastradas.</div>';
     }
 
     // 4. KPIs E TABELA DE COMPRAS
