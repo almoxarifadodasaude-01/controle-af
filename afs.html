@@ -823,7 +823,9 @@ th, td { border-bottom-color: #e8edf3; }
             background: inherit;
         }
         .af-detalhes-grid {
-            display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+            display: grid;
+            /* Menos espaço para entregas parciais e mais espaço para cobranças/observações */
+            grid-template-columns: minmax(260px, .78fr) minmax(420px, 1.42fr);
             gap: 14px; width: 100%; align-items: stretch;
         }
         .af-detalhe-parciais, .af-detalhe-cobrancas, .af-detalhe-observacoes {
@@ -843,7 +845,7 @@ th, td { border-bottom-color: #e8edf3; }
         .af-motivo-cancelamento { margin-top: 7px; color: #bd3d45; font-size: .75rem; }
         #mainTable .af-detalhes-row .history-list { background: rgba(255,255,255,.8); }
         @media (max-width: 1100px) {
-            .af-detalhes-grid { grid-template-columns: minmax(0, 1fr) minmax(280px, .9fr); }
+            .af-detalhes-grid { grid-template-columns: minmax(220px, .78fr) minmax(0, 1.22fr); }
         }
         @media (max-width: 760px) {
             .af-detalhes-grid { grid-template-columns: 1fr; }
