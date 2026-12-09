@@ -802,12 +802,13 @@ th, td { border-bottom-color: #e8edf3; }
         body.modo-fornecedores .container { width: 100%; max-width: none; margin: 0; padding: 0; }
         body.modo-fornecedores .container > *:not(#modalFornecedores) { display: none !important; }
         body.modo-fornecedores #modalFornecedores {
-            display: flex !important; position: static; inset: auto; width: 100%;
+            display: block !important; position: static; inset: auto; width: 100%;
             min-height: 100vh; padding: 0; margin: 0; background: transparent;
             backdrop-filter: none; z-index: auto; align-items: flex-start;
         }
         body.modo-fornecedores #modalFornecedores .modal-content {
-            box-sizing: border-box; width: 100%; max-width: none; max-height: none;
+            box-sizing: border-box; display: block; width: 100% !important;
+            max-width: none !important; min-width: 0; max-height: none;
             overflow: visible; margin: 0; padding: 28px 32px;
             border: 0; border-radius: 0; box-shadow: none; background: transparent;
         }
@@ -1153,7 +1154,7 @@ th, td { border-bottom-color: #e8edf3; }
 
 <!-- Modais do Sistema -->
 <div id="modalFornecedores" class="modal">
-    <div class="modal-content" style="max-width: 900px;">
+    <div class="modal-content">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <h3>Cadastro de Fornecedores</h3>
             <button type="button" class="btn btn-outline btn-mini" onclick="closeModalFornecedores()">✕</button>
