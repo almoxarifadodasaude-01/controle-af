@@ -797,6 +797,21 @@ th, td { border-bottom-color: #e8edf3; }
 .quick-nav .btn:first-child { background: var(--sia-primary); border-color: var(--sia-primary); color: #fff; }
 
 
+        /* Modo independente da aba Fornecedores */
+        body.modo-fornecedores { padding: 16px; }
+        body.modo-fornecedores .container > *:not(#modalFornecedores) { display: none !important; }
+        body.modo-fornecedores #modalFornecedores {
+            display: flex !important; position: static; inset: auto; width: 100%;
+            min-height: calc(100vh - 32px); padding: 0; background: transparent;
+            backdrop-filter: none; z-index: auto; align-items: flex-start;
+        }
+        body.modo-fornecedores #modalFornecedores .modal-content {
+            width: 100%; max-width: none; max-height: none; overflow: visible;
+            padding: 24px; border: 1px solid var(--border); border-radius: 16px;
+        }
+        body.modo-fornecedores #modalFornecedores .modal-content > div:first-child button,
+        body.modo-fornecedores #modalFornecedores .modal-content > div:last-child { display: none !important; }
+
         /* Identidade visual alinhada ao portal principal */
         :root { --primary:#1769aa; --primary-dark:#105487; --success:#16845b; --warning:#c98218; --danger:#c2414b; --bg-page:#f3f6fa; --border:#e2e9f1; --radius-card:16px; --radius-inner:10px; }
         body { color:#40536a; }
@@ -847,7 +862,6 @@ th, td { border-bottom-color: #e8edf3; }
 <div class="quick-nav no-print" id="quickNav">
     <button class="btn" type="button" onclick="scrollToSection('mainCardForm')"> Nova AF</button>
     <button class="btn btn-outline" type="button" onclick="focusSearch()"> Buscar AF</button>
-    <button class="btn btn-outline" type="button" onclick="openModalFornecedores()"> Contatos</button>
     <button class="btn btn-outline" type="button" onclick="openNotifications()"> Notificações <span id="notifBadge" class="notif-badge" style="display:none;margin-left:3px;">0</span></button>
     <button class="btn btn-outline" type="button" onclick="openModalRelatorio()"> Relatórios</button>
     <button class="btn btn-outline" type="button" id="btnGestaoSetores" onclick="openModalSetores()" style="display:none;"> Setores</button>
@@ -1485,6 +1499,11 @@ th, td { border-bottom-color: #e8edf3; }
 </div>
 
 <script>
+    if (new URLSearchParams(window.location.search).get('modo') === 'fornecedores') {
+        document.body.classList.add('modo-fornecedores');
+        document.title = 'SIA-Saúde - Fornecedores';
+    }
+
     const SUPABASE_URL = "https://adunochvwwfynngzsszg.supabase.co";
     const SUPABASE_KEY = "sb_publishable_wzosuw4QDpJfthg3pPpE3g_wv8GwNw6";
     const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
@@ -1677,6 +1696,7 @@ restaurarSessaoAFs();
         try { await fetchFornecedores(); } catch(e) { console.error("Erro fornecedores:", e); }
         try { await fetchAfs(); } catch(e) { console.error("Erro AFs:", e); }
         try { await fetchAEsParaAF(); } catch(e) { console.error('Erro ao carregar AEs para vínculo:', e); }
+        if (document.body.classList.contains('modo-fornecedores')) document.getElementById('modalFornecedores').style.display = 'flex';
     }
 
     async function fetchConfig() {
