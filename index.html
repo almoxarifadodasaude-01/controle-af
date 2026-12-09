@@ -901,7 +901,7 @@ th, td { border-bottom-color: #e8edf3; }
                     <input type="hidden" id="aeEditId">
                     <div class="form-grid">
                         <div><label>Número da AE *</label><input id="aeNumero" required placeholder="Número da autorização"></div>
-                        <div><label>Fornecedor (sugestão da agenda) *</label><input id="aeFornecedor" list="aeFornecedoresDatalist" required placeholder="Razão social ou nome fantasia"><datalist id="aeFornecedoresDatalist"></datalist></div>
+                        <div><label>Fornecedor (sugestão da agenda) *</label><input id="aeFornecedor" list="aeFornecedoresDatalist" required placeholder="Razão social ou nome fantasia" onchange="preencherVigenciaAEFornecedor()"><datalist id="aeFornecedoresDatalist"></datalist></div>
                         <div><label>Data de geração da AE *</label><input type="date" id="aeDataEmissao" required></div>
                         <div><label>Vigência da ATA/Contrato *</label><input type="date" id="aeVigenciaAta" required></div>
                     </div>
@@ -2073,6 +2073,7 @@ ${texto.slice(0,24000)}`;
             const dados = JSON.parse(resposta);
             document.getElementById('aeNumero').value = dados.numero_ae || '';
             document.getElementById('aeFornecedor').value = dados.fornecedor || '';
+            await preencherVigenciaAEFornecedor();
             document.getElementById('aeDataEmissao').value = dataISOAE(dados.data_emissao);
             document.getElementById('aeVigenciaAta').value = dataISOAE(dados.vigencia_ata);
             document.getElementById('aeItensBody').innerHTML = '';
@@ -2163,13 +2164,28 @@ ${texto.slice(0,24000)}`;
             btn.disabled = false; btn.textContent = ' Salvar AE';
         }
     }
+    async function preencherVigenciaAEFornecedor() {
+        const nome = document.getElementById('aeFornecedor')?.value?.trim();
+        const campo = document.getElementById('aeVigenciaAta');
+        if (!nome || !campo) return;
+        const { data, error } = await _supabase.from('fornecedores')
+            .select('vigencia_contrato')
+            .eq('razao_social', nome)
+            .maybeSingle();
+        if (error) {
+            console.warn('Não foi possível consultar a vigência do fornecedor:', error.message);
+            return;
+        }
+        campo.value = data?.vigencia_contrato || '';
+    }
+
     async function carregarFornecedoresAE() {
         const lista = document.getElementById('aeFornecedoresDatalist');
         if (!lista) return;
         try {
             const { data, error } = await _supabase
                 .from('fornecedores')
-                .select('razao_social,contato_nome')
+                .select('razao_social,contato_nome,vigencia_contrato')
                 .order('razao_social', { ascending: true });
             if (error) throw error;
             lista.innerHTML = (data || [])
