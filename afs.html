@@ -797,6 +797,23 @@ th, td { border-bottom-color: #e8edf3; }
 .quick-nav .btn:first-child { background: var(--sia-primary); border-color: var(--sia-primary); color: #fff; }
 
 
+        /* Botões de ação da tabela de fornecedores */
+        body.modo-fornecedores .fornecedor-acoes { width: 150px; min-width: 150px; white-space: nowrap; vertical-align: middle; }
+        body.modo-fornecedores .fornecedor-acoes-grupo { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
+        body.modo-fornecedores .fornecedor-acoes-grupo button {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: auto; min-width: 62px; min-height: 32px; margin: 0; padding: 6px 10px;
+            border: 1px solid transparent; border-radius: 7px;
+            color: #fff; font-size: 12px; line-height: 1.2; font-weight: 650;
+            font-family: inherit; cursor: pointer; white-space: nowrap;
+            box-shadow: none; transform: none;
+        }
+        body.modo-fornecedores .fornecedor-btn-editar { background: #d58a18; border-color: #c77c0c; }
+        body.modo-fornecedores .fornecedor-btn-editar:hover { background: #bd7610; }
+        body.modo-fornecedores .fornecedor-btn-excluir { background: #c94450; border-color: #b93642; }
+        body.modo-fornecedores .fornecedor-btn-excluir:hover { background: #ad303c; }
+        body.modo-fornecedores .fornecedor-acoes-grupo button:focus-visible { outline: 3px solid rgba(23,105,170,.2); outline-offset: 2px; }
+
         /* Aba Fornecedores: página própria, não um modal dentro de outro módulo */
         body.modo-fornecedores { padding: 0 !important; background: var(--page-bg, #f3f6fa) !important; background-image: none !important; }
         body.modo-fornecedores .container { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
@@ -1877,9 +1894,11 @@ restaurarSessaoAFs();
                     </td>
                     <td><small>${escapeHtml(f.observacoes || '-')}</small></td>
                     <td>${f.vigencia_contrato ? formatDate(f.vigencia_contrato) : '-'}</td>
-                    <td style="white-space:nowrap;">
-                        <button type="button" class="btn btn-edit btn-mini" title="Editar Contato" onclick="editFornecedor(${f.id})"></button>
-                        <button type="button" class="btn-delete btn-mini" title="Excluir Contato" onclick="deleteFornecedor(${f.id})"></button>
+                    <td class="fornecedor-acoes">
+                        <div class="fornecedor-acoes-grupo">
+                            <button type="button" class="fornecedor-btn-editar" title="Editar fornecedor" onclick="editFornecedor(${f.id})">Editar</button>
+                            <button type="button" class="fornecedor-btn-excluir" title="Excluir fornecedor" onclick="deleteFornecedor(${f.id})">Excluir</button>
+                        </div>
                     </td>
                 </tr>
             `;
