@@ -797,6 +797,23 @@ th, td { border-bottom-color: #e8edf3; }
 .quick-nav .btn:first-child { background: var(--sia-primary); border-color: var(--sia-primary); color: #fff; }
 
 
+        /* Identificação da nota fiscal, data e valor da entrega parcial */
+        .item-parcial-info { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; }
+        .item-parcial-data { color: #64748b; font-size: .72rem; white-space: nowrap; }
+        .item-parcial-valor { font-weight: 700; white-space: nowrap; }
+        /* Repetir a cor de status/vigência na faixa de acompanhamento da mesma AF */
+        #mainTable tbody > tr.af-detalhes-row.row-entregue > td { background: #dcfce7 !important; }
+        #mainTable tbody > tr.af-detalhes-row.row-parcial > td { background: #fef9c3 !important; }
+        #mainTable tbody > tr.af-detalhes-row.row-cancelado > td { background: #e2e8f0 !important; }
+        #mainTable tbody > tr.af-detalhes-row.row-vigencia-vencida > td {
+            background: #fecaca !important; color: #991b1b !important; border-bottom-color: #fca5a5 !important;
+        }
+        #mainTable tbody > tr.af-detalhes-row.row-vigencia-vencida .af-detalhe-parciais,
+        #mainTable tbody > tr.af-detalhes-row.row-vigencia-vencida .af-detalhe-cobrancas,
+        #mainTable tbody > tr.af-detalhes-row.row-vigencia-vencida .af-detalhe-observacoes {
+            background: rgba(255,255,255,.38) !important; border-color: rgba(153,27,27,.22) !important;
+        }
+
         /* Acompanhamento de AFs em uma faixa ampla abaixo dos dados principais */
         #mainTable { border-collapse: separate; border-spacing: 0 7px; }
         #mainTable thead th { vertical-align: middle; }
@@ -2934,7 +2951,11 @@ restaurarSessaoAFs();
             if (af.parciais && af.parciais.length > 0) {
                 parciaisHtml = af.parciais.map((p, idx) => `
                     <div class="item-parcial-row">
-                        <span>• <b>${p.nf}</b>: R$ ${p.valor.toFixed(2)}</span>
+                        <span class="item-parcial-info">
+                            <b>NF ${escapeHtml(p.nf || '-')}</b>
+                            <span class="item-parcial-data">${p.data ? formatDate(p.data) : 'Data não informada'}</span>
+                            <span class="item-parcial-valor">R$ ${Number(p.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </span>
                         <span class="no-print" style="display:inline-flex; gap:2px;">
                             <button class="btn btn-edit btn-mini" title="Editar Parcial" onclick="openModalParcial(${af.id}, ${idx})"></button>
                             <button class="btn-delete btn-mini" title="Excluir Parcial" onclick="deleteParcial(${af.id}, ${idx})"></button>
@@ -2987,6 +3008,10 @@ restaurarSessaoAFs();
 
             const detalhes = document.createElement('tr');
             detalhes.className = 'af-detalhes-row';
+            if (currentStatus === 'Entregue') detalhes.classList.add('row-entregue');
+            if (currentStatus === 'Entrega Parcial') detalhes.classList.add('row-parcial');
+            if (currentStatus === 'Saldo Cancelado') detalhes.classList.add('row-cancelado');
+            if (vigenciaVencida) detalhes.classList.add('row-vigencia-vencida');
             detalhes.innerHTML = `
                 <td colspan="10">
                     <div class="af-detalhes-grid">
