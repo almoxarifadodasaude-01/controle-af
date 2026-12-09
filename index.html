@@ -1569,8 +1569,17 @@ function abrirModulo(modulo) {
         const moeda = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const dataAE = a => a.data_emissao || a.created_at || a.createdat || null;
         const dataAF = a => a.created_at || a.data_cadastro || a.dataCadastro || null;
-        const statusAF = a => a.statussancao || a.statusSancao || 'Regular';
-        const encerrada = a => ['Entregue', 'Saldo Cancelado'].includes(statusAF(a));
+        const normalizarStatusDashboard = valor => String(valor || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim().toLowerCase();
+        const statusAF = a => {
+            const statusOriginal = a.statussancao || a.statusSancao || 'Regular';
+            const statusNormalizado = normalizarStatusDashboard(statusOriginal);
+            // Entregas parciais registradas são a fonte mais confiável para identificar recebimento.
+            // Preserva os estados finais.
+            if (['entregue', 'saldo cancelado'].includes(statusNormalizado)) return statusOriginal;
+            if (Array.isArray(a.parciais) && a.parciais.length > 0) return 'Entrega Parcial';
+            return statusOriginal;
+        };
+        const encerrada = a => ['entregue', 'saldo cancelado'].includes(normalizarStatusDashboard(statusAF(a)));
         const diasAtePrazo = a => {
             const prazo = a.prazoentrega || a.prazoEntrega;
             if (!prazo) return null;
@@ -1608,7 +1617,7 @@ function abrirModulo(modulo) {
         const max = Math.max(1, ...meses.map(m => m.total));
         el('dashboardGraficoMensal').innerHTML = meses.map(m => '<div class="dash-month"><span class="dash-bar-value">' + fmt(m.total) + '</span><div class="dash-bar" title="' + fmt(m.total) + ' AE(s)" style="height:' + Math.max(3, m.total ? Math.round(m.total / max * 150) : 3) + 'px"></div><span class="dash-month-label">' + escapeHtml(m.label) + '</span></div>').join('');
 
-        const statusNormalizado = a => String(statusAF(a)).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+        const statusNormalizado = a => normalizarStatusDashboard(statusAF(a));
         const situacoes = [
             { nome: 'Em aberto / Regular', cor: '#0ea5e9', n: afs.filter(a => statusNormalizado(a) === 'regular').length },
             { nome: 'Entrega parcial', cor: '#d97706', n: afs.filter(a => statusNormalizado(a) === 'entrega parcial').length },
